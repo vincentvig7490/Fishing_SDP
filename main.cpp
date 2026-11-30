@@ -44,7 +44,7 @@ void lakeScene(){
 void mainMenu();
 
 void mainMenu(){
-    int x,y,notx,noty,n=0;
+    int x,y,notx,noty;
     int returnx,returny;
     //Creates icon array that make up the main menu of the game.
     FEHIcon::Icon menu[4];
