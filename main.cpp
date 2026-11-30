@@ -61,7 +61,7 @@ void mainMenu(){
             if(menu[0].Pressed(x,y,0)){
                 LCD.SetBackgroundColor(BLACK);
                 LCD.Clear();
-                LCD.Write("Play game Here");
+                LCD.WriteRC("Play game Here",0,0);
                 FEHIcon::DrawIconArray(returnmenu,1,1,180,0,230,0,returnbutton,BLUE,GREEN);
                 while(!LCD.Touch(&notx,&noty)){};  
                 while(LCD.Touch(&x,&y)){}; 
@@ -71,7 +71,9 @@ void mainMenu(){
             }else if(menu[1].Pressed(x,y,0)){
                 LCD.SetBackgroundColor(BLACK);
                 LCD.Clear();
-                LCD.Write("Number of Fish caught: xx\nTotal Money Made: xx\n");
+                LCD.WriteRC("Number of Fish caught: xx",0,0);
+                LCD.WriteRC("Total Money gathered: xx",1,0);
+                LCD.WriteRC("Biggest Fish Caugth: xx",2,0);
                 FEHIcon::DrawIconArray(returnmenu,1,1,0,300,230,0,returnbutton,BLUE,GREEN);
                 FEHIcon::DrawIconArray(returnmenu,1,1,180,0,230,0,returnbutton,BLUE,GREEN);
                 while(!LCD.Touch(&notx,&noty)){};  
@@ -84,7 +86,7 @@ void mainMenu(){
                 /*Instructions button*/
                 LCD.SetBackgroundColor(BLACK);
                 LCD.Clear();
-                LCD.Write("How to fish:");
+                LCD.WriteRC("How to fish:",0,0);
                 FEHIcon::DrawIconArray(returnmenu,1,1,0,300,230,0,returnbutton,BLUE,GREEN);
                 FEHIcon::DrawIconArray(returnmenu,1,1,180,0,230,0,returnbutton,BLUE,GREEN);
                 while(!LCD.Touch(&notx,&noty)){};  
@@ -96,7 +98,10 @@ void mainMenu(){
                 /*Credits button*/
                 LCD.SetBackgroundColor(BLACK);
                 LCD.Clear();
-                LCD.Write("Made by Punyah Gupta and Vincent Vigliotti");
+                LCD.SetFontScale(0.5);
+                LCD.WriteRC("Made by:",0,0);
+                LCD.WriteRC("Punyah Gupta and Vincent Vigliotti",1,0);
+                LCD.SetFontScale(1.0);
                 FEHIcon::DrawIconArray(returnmenu,1,1,0,300,230,0,returnbutton,BLUE,GREEN);
                 FEHIcon::DrawIconArray(returnmenu,1,1,180,0,230,0,returnbutton,BLUE,GREEN);
                 while(!LCD.Touch(&notx,&noty)){};  
@@ -117,7 +122,7 @@ int main() {
     // Clear background
     LCD.SetBackgroundColor(BLACK);
     LCD.Clear();
-    lakeScene();
+    mainMenu();
 
 
     while (1) {
