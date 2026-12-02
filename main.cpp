@@ -26,6 +26,14 @@ Day 5: $55
 Day 6: $75
 Day 7: $95
 
+Upgrade Prices:
+Bait Level 1:$25
+Bait Level 2:$50
+Bait Level 3:$80
+Hook Level 1:$15
+Hook Level 2:$25
+Hook Level 3:$40
+
 */
 class Character{
     public:
@@ -35,6 +43,9 @@ class Character{
     void increaseDayAndQuota();
     void upgradeHook();
     void upgradeBait();
+    int getHookLevel();
+    int getBaitLevel();
+    int getCurrentMoney();
 
     private:
     int currentMoney;
@@ -56,6 +67,17 @@ Character::Character(){
     quota=0;
     hookLevel=0;
     baitLevel=0;
+}
+
+int Character::getCurrentMoney(){
+    return currentMoney;
+}
+
+int Character::getBaitLevel(){
+    return baitLevel;
+}
+int Character::getHookLevel(){
+    return hookLevel;
 }
 
 void Character::setMoney(int x){
@@ -103,12 +125,17 @@ void Character::increaseDayAndQuota(){
 }
 
 void Character::upgradeHook(){
-    hookLevel++;
+    if(hookLevel<3){
+        hookLevel++;
+    }
 }
 
 void Character::upgradeBait(){
-    baitLevel++;
+    if(baitLevel<3){
+        baitLevel++;
+    }
 }
+
 
 void showStore(Character);
 
@@ -124,14 +151,32 @@ void showStore(Character player){
     FEHIcon::Icon bait;
     bait.SetProperties("Upgrade Bait",0,150,80,40,BLUE,GREEN);
     bait.Draw();
+    LCD.WriteAt("This upgrade allows you to catch",90,50);
+    LCD.WriteAt("fish easier",90,60);
+    LCD.WriteAt("This upgrade allows you to catch",90,150);
+    LCD.WriteAt("rarer fish easier",90,160);
+    LCD.WriteAt("Current Level:",0,90);
+    LCD.WriteAt(player.getHookLevel(),0,100);
+    LCD.WriteAt("Current Level:",0,190);
+    LCD.WriteAt(player.getBaitLevel(),0,200);
     while(1){
         while(!LCD.Touch(&notx,&noty)){};  
         while(LCD.Touch(&x,&y)){};
-        if(hook.Pressed(x,y,0)){
+        if(hook.Pressed(x,y,1)){
+            LCD.SetFontColor(BLACK);
+            LCD.WriteAt(player.getHookLevel(),0,100);
+            LCD.SetFontColor(GREEN);
             player.upgradeHook();
+            LCD.WriteAt("Current Level:",0,90);
+            LCD.WriteAt(player.getHookLevel(),0,100);
         }
-        if(bait.Pressed(x,y,0)){
+        if(bait.Pressed(x,y,1)){
+            LCD.SetFontColor(BLACK);
+            LCD.WriteAt(player.getBaitLevel(),0,200);
+            LCD.SetFontColor(GREEN);
             player.upgradeBait();
+            LCD.WriteAt("Current Level:",0,190);
+            LCD.WriteAt(player.getBaitLevel(),0,200);
         }
     }
 }
