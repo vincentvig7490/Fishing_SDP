@@ -1,6 +1,7 @@
 #include "FEHLCD.h"
 #include "FEHUtility.h"
 #include <string>
+#include "FEHImages.h"
 /*Screen goes from 0-319 in x*/
 /*Screen goes from 0-239 in y*/
 
@@ -16,6 +17,33 @@ Chanell Catfish: $30 (Keep at 14" or above)
 Largemouth Bass:$50 (Keep at 12" or above)
 Walleye:$60 (Keep at 15" or above)
 Muskie:$150 (Keep at 30" or above)
+
+Fish Catch Percentages:
+Bait Level 0:
+    Bluegill:50% 
+    Perch:30%
+    Crappie:20%
+Bait Level 1:
+    Bluegill:35%
+    Perch:28%
+    Crappie:22%
+    Catfish:15%
+Bait Level 2:
+    Bluegill:25%
+    Perch:22%
+    Crappie:18%
+    Catfish:15%
+    Bass:12%
+    Walleye:8%
+Bait Level 3:
+    Bluegill:24%
+    Perch:18%
+    Crappie:16%
+    Catfish:14%
+    Bass:13%
+    Walleye:10%
+    Muskie:5%
+
 
 Quota for Each Day:
 Day 1: $20
@@ -272,12 +300,15 @@ void lakeScene(){
 
 
 }
+
 void mainMenu();
 
 void mainMenu(){
     int x,y,notx,noty;
     int returnx,returny;
     //Creates icon array that make up the main menu of the game.
+    FEHImage background;
+    background.Open("mainBackground.png");
     FEHIcon::Icon menu[4];
     FEHIcon::Icon returnmenu[1];
     char menulabels[4][20]={"START","STATS","INSTRUCTIONS","CREDITS"};
@@ -285,7 +316,11 @@ void mainMenu(){
     while(1){
         LCD.SetBackgroundColor(BLACK);
         LCD.Clear();
-        FEHIcon::DrawIconArray(menu, 2, 2, 10, 10, 5, 5, menulabels, BLUE, GREEN);
+        background.Draw(0,0);
+        LCD.SetFontScale(1.5);
+        LCD.WriteAt("7 Days At Erie",30,40);
+        LCD.SetFontScale(1.0);
+        FEHIcon::DrawIconArray(menu, 2, 2, 120, 30, 5, 5, menulabels, BLUE, WHITE);
         while(1){  
             while(!LCD.Touch(&notx,&noty)){};  
             while(LCD.Touch(&x,&y)){};  
@@ -355,7 +390,42 @@ void mainMenu(){
     }
 }
 
+/*void speciesInfo(Fish);
 
+void speciesInfo(Fish fish){
+    char species[20];
+    strcpy(species,fish.getSpecies);
+    FEHIcon::Icon information;
+    FEHIcon::Icon closeButton;
+    if(strcmp(species,"Bluegill")){
+        information.SetProperties();
+        closeButton("X");
+
+    }else if(strcmp(species,"Yellow Perch")){
+        information.SetProperties();
+        closeButton();
+    }else if(strcmp(species,"Crappie")){
+        information.SetProperties();
+        closeButton("X");
+
+    }else if(strcmp(species,"Channell Catfish")){
+        information.SetProperties();
+        closeButton("X");
+
+    }else if(strcmp(species,"Largemouth Bass")){
+        information.SetProperties();
+        closeButton("X");
+    }else if(strcmp(species,"Walleye")){
+        information.SetProperties();
+        closeButton("X");
+
+    }else if(strcmp(species,"Muskie")){
+        information.SetProperties();
+        closeButton("X");
+
+    }
+    LCD.SetFontColor(1);
+}*/
 
 int main() {
     // Clear background
