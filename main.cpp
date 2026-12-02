@@ -1,13 +1,13 @@
-
 #include "FEHLCD.h"
 #include "FEHUtility.h"
+#include <string>
 #include "FEHImages.h"
 /*Screen goes from 0-319 in x*/
 /*Screen goes from 0-239 in y*/
 
 /*PLOT:
 You are fisherman in Lake Erie, who practices safe fishing practices
-You must make a set amount of profit everyday to move on.
+You must make a set amount of profit everyday to move on. You play for 7 days.
 
 FISH THAT YOU CAN CATCH (Rarer as you go down):
 Bluegill: $10 (Keep at 6" or above)
@@ -63,6 +63,12 @@ Hook Level 2:$25
 Hook Level 3:$40
 
 */
+
+
+// ------------------------------------ Character Class -----------------------------------------------------------
+/**
+ * Class to store and update the player's statistics throughout the week.
+ */
 class Character{
     public:
     Character();
@@ -86,6 +92,10 @@ class Character{
     int baitLevel;
 };
 
+/**
+ * Constructor for the Character class. 
+ * Start player with $200 and initialize all other variables to 0.
+ */
 Character::Character(){
     currentMoney=200;
     totalMoneyCollected=0;
@@ -97,17 +107,30 @@ Character::Character(){
     baitLevel=0;
 }
 
+/**
+ * Returns the current amount of money the player has.
+ */
 int Character::getCurrentMoney(){
     return currentMoney;
 }
 
+/**
+ * Returns the level number of the bait the player has.
+ */
 int Character::getBaitLevel(){
     return baitLevel;
 }
+
+/**
+ * Returns the level number of the hook the player has. 
+ */
 int Character::getHookLevel(){
     return hookLevel;
 }
 
+/**
+ * Adds the current amount of money by x. Updates the total money statistic.
+ */
 void Character::setMoney(int x){
     currentMoney+=x;
     if(x>0){
@@ -115,31 +138,64 @@ void Character::setMoney(int x){
     }
 
 }
+
+/**
+ * Increments the fish caught statistic.
+ */
 void Character::setFishCaught(){
     numFishCaught++;
 }
 
+/**
+ * Increments the day. Updates the quota to match the new day.
+ */
 void Character::increaseDayAndQuota(){
     day++;
     int quotas[7] = {20, 25, 35, 55, 75, 95};
     quota = quotas[day-1];
 }
 
+/**
+ * Upgrade the level of the hook up to 3 levels. 
+ */
 void Character::upgradeHook(){
     if(hookLevel<3){
         hookLevel++;
     }
 }
 
+/**
+ * Upgrade the level of the bait up to 3 levels. 
+ */
 void Character::upgradeBait(){
     if(baitLevel<3){
         baitLevel++;
     }
 }
 
+// ------------------------------------ Fish Class -----------------------------------------------------------
+class Fish {
+    public: 
+    Fish(Character);
+    char getSpecies();
+    float getRarity();
+    float getLength();
+    int getPrice();
+
+    private: 
+    char species[20];
+    float rarity;
+    float length; 
+    int price;
+};
+
+// ------------------------------------ Main Screens -----------------------------------------------------------
 
 void showStore(Character);
 
+/**
+ * Displays the Store page, allowing the user to upgrade bait and hook levels and decreasing money accordingly.
+ */
 void showStore(Character player){
     int x,y,notx,noty;
     int hookPrices[]={15,25,40};
@@ -382,7 +438,6 @@ void speciesInfo(){
     }*/
     LCD.SetFontColor(1);
 }
-
 
 int main() {
     // Clear background
