@@ -18,6 +18,36 @@ Walleye:$60 (Keep at 15" or above)
 Muskie:$150 (Keep at 30" or above)
 
 */
+class Character{
+    public:
+    Character();
+    void setMoney(int x);
+    void setFishCaught();
+
+    private:
+    int currentMoney;
+    int totalMoneyCollected;
+    int numFishCaught;
+    float largestFish;
+};
+
+Character::Character(){
+    currentMoney=0;
+    totalMoneyCollected=0;
+    numFishCaught=0;
+    largestFish=0;
+}
+
+void Character::setMoney(int x){
+    currentMoney+=x;
+    totalMoneyCollected+=abs(x);
+
+}
+void Character::setFishCaught(){
+    numFishCaught++;
+}
+
+
 void lakeScene();
 
 void lakeScene(){
