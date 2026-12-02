@@ -59,7 +59,7 @@ class Character{
 };
 
 Character::Character(){
-    currentMoney=0;
+    currentMoney=200;
     totalMoneyCollected=0;
     numFishCaught=0;
     largestFish=0;
@@ -141,10 +141,14 @@ void showStore(Character);
 
 void showStore(Character player){
     int x,y,notx,noty;
+    int hookPrices[]={15,25,40};
+    int baitPrices[]={25,50,80};
     LCD.SetBackgroundColor(BLACK);
     LCD.Clear();
     LCD.WriteAt("Store:",0,0);
     LCD.SetFontScale(0.5);
+    LCD.WriteAt("Money: $",225,0);
+    LCD.WriteAt(player.getCurrentMoney(),280,0);
     FEHIcon::Icon hook;
     hook.SetProperties("Upgrade Hook",0,50,80,40,BLUE,GREEN);
     hook.Draw();
@@ -159,24 +163,58 @@ void showStore(Character player){
     LCD.WriteAt(player.getHookLevel(),0,100);
     LCD.WriteAt("Current Level:",0,190);
     LCD.WriteAt(player.getBaitLevel(),0,200);
+    LCD.WriteAt("$",30,50);
+    LCD.WriteAt(hookPrices[player.getHookLevel()],37,50);
+    LCD.WriteAt("$",30,150);
+    LCD.WriteAt(baitPrices[player.getBaitLevel()],37,150);
+    
     while(1){
         while(!LCD.Touch(&notx,&noty)){};  
         while(LCD.Touch(&x,&y)){};
-        if(hook.Pressed(x,y,1)){
+        if((hook.Pressed(x,y,1))&&(player.getCurrentMoney()>=hookPrices[player.getHookLevel()])&&(player.getHookLevel()<3)){
+            //Decrease money based off upgrade
+            LCD.SetFontColor(BLACK);
+            LCD.WriteAt(player.getCurrentMoney(),280,0);
+            player.setMoney(-1*(hookPrices[player.getHookLevel()]));
+            LCD.SetFontColor(WHITE);
+            LCD.WriteAt(player.getCurrentMoney(),280,0);
+            //Increase hook level based of upgrade
             LCD.SetFontColor(BLACK);
             LCD.WriteAt(player.getHookLevel(),0,100);
+            LCD.WriteAt(hookPrices[player.getHookLevel()],37,50);
             LCD.SetFontColor(GREEN);
             player.upgradeHook();
-            LCD.WriteAt("Current Level:",0,90);
             LCD.WriteAt(player.getHookLevel(),0,100);
+            if(player.getHookLevel()<3){
+                LCD.WriteAt(hookPrices[player.getHookLevel()],37,50);
+            }else{
+                LCD.SetFontColor(BLACK);
+                LCD.WriteAt("$",30,50);
+                LCD.SetFontColor(GREEN);
+                LCD.WriteAt("MAX",32,50);
+            }
+
         }
-        if(bait.Pressed(x,y,1)){
+        if((bait.Pressed(x,y,1))&&(player.getCurrentMoney()>=baitPrices[player.getBaitLevel()])&&(player.getBaitLevel()<3)){
             LCD.SetFontColor(BLACK);
+            LCD.WriteAt(player.getCurrentMoney(),280,0);
+            LCD.SetFontColor(WHITE);
+            player.setMoney(-1*(baitPrices[player.getBaitLevel()]));
+            LCD.WriteAt(player.getCurrentMoney(),280,0);
+            LCD.SetFontColor(BLACK);
+            LCD.WriteAt(baitPrices[player.getBaitLevel()],37,150);
             LCD.WriteAt(player.getBaitLevel(),0,200);
             LCD.SetFontColor(GREEN);
             player.upgradeBait();
-            LCD.WriteAt("Current Level:",0,190);
             LCD.WriteAt(player.getBaitLevel(),0,200);
+            if(player.getBaitLevel()<3){
+                LCD.WriteAt(baitPrices[player.getBaitLevel()],37,150);
+            }else{
+                LCD.SetFontColor(BLACK);
+                LCD.WriteAt("$",30,150);
+                LCD.SetFontColor(GREEN);
+                LCD.WriteAt("MAX",32,150);
+            }
         }
     }
 }
