@@ -334,18 +334,30 @@ void mainMenu(){
     }
 }
 
-/*void speciesInfo(Fish);
+void speciesInfo();
 
-void speciesInfo(Fish fish){
+void speciesInfo(){
     char species[20];
-    strcpy(species,fish.getSpecies);
+    strcpy(species,"Bluegill");
     FEHIcon::Icon information;
     FEHIcon::Icon closeButton;
     if(strcmp(species,"Bluegill")){
-        information.SetProperties();
-        closeButton("X");
+        //53 Max characters
+        //Prolly do 50
+    LCD.SetFontScale(0.5);
+    information.SetProperties("",0,50,320,125,GREEN,WHITE);
+    LCD.WriteAt("Bluegill sunfish appear throughout the state",0,65);
+    LCD.WriteAt("in nearly every body of water.",0,75);
+    LCD.WriteAt("They are most abundant in clear lakes and",0,85);
+    LCD.WriteAt("ponds that have some rooted aquatic vegetation",0,95);
+    LCD.WriteAt("They are usually not the dominant sunfish",0,105);
+    LCD.WriteAt("species in most streams but do make up a portion",0,115); 
+    LCD.WriteAt("of the overall sunfish population in nearly every stream.",0,125);
+    closeButton.SetProperties("X",0,50,15,15,RED,RED);
+    information.Draw();
+    closeButton.Draw();
 
-    }else if(strcmp(species,"Yellow Perch")){
+    }/*else if(strcmp(species,"Yellow Perch")){
         information.SetProperties();
         closeButton();
     }else if(strcmp(species,"Crappie")){
@@ -367,9 +379,9 @@ void speciesInfo(Fish fish){
         information.SetProperties();
         closeButton("X");
 
-    }
+    }*/
     LCD.SetFontColor(1);
-}*/
+}
 
 
 int main() {
@@ -378,7 +390,8 @@ int main() {
     LCD.SetBackgroundColor(BLACK);
     LCD.Clear();
     //mainMenu();
-    showStore(player);
+    //showStore(player);
+  
 
 
     while (1) {
