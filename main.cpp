@@ -17,18 +17,34 @@ Largemouth Bass:$50 (Keep at 12" or above)
 Walleye:$60 (Keep at 15" or above)
 Muskie:$150 (Keep at 30" or above)
 
+Quota for Each Day:
+Day 1: $20
+Day 2: $25
+Day 3: $35
+Day 4: $45
+Day 5: $55
+Day 6: $75
+Day 7: $95
+
 */
 class Character{
     public:
     Character();
     void setMoney(int x);
     void setFishCaught();
+    void increaseDayAndQuota();
+    void upgradeHook();
+    void upgradeBait();
 
     private:
     int currentMoney;
     int totalMoneyCollected;
     int numFishCaught;
     float largestFish;
+    int day;
+    int quota;
+    int hookLevel;
+    int baitLevel;
 };
 
 Character::Character(){
@@ -36,15 +52,88 @@ Character::Character(){
     totalMoneyCollected=0;
     numFishCaught=0;
     largestFish=0;
+    day=0;
+    quota=0;
+    hookLevel=0;
+    baitLevel=0;
 }
 
 void Character::setMoney(int x){
     currentMoney+=x;
-    totalMoneyCollected+=abs(x);
+    if(x>0){
+        totalMoneyCollected+=x;
+    }
 
 }
 void Character::setFishCaught(){
     numFishCaught++;
+}
+
+void Character::increaseDayAndQuota(){
+    day++;
+    switch(day){
+        case (1):
+        quota=20;
+        break;
+       
+        case(2):
+        quota=25;
+        break;
+       
+        case(3):
+        quota=35;
+        break;
+         case(4):
+        quota=45;
+        break;
+        
+        case(5):
+        quota=55;
+        break;
+        
+        case(6):
+        quota=75;
+        break;
+        
+        case(7):
+        quota=95;
+        break;
+
+    }
+}
+
+void Character::upgradeHook(){
+    hookLevel++;
+}
+
+void Character::upgradeBait(){
+    baitLevel++;
+}
+
+void showStore(Character);
+
+void showStore(Character player){
+    int x,y,notx,noty;
+    LCD.SetBackgroundColor(BLACK);
+    LCD.Clear();
+    LCD.WriteAt("Store:",0,0);
+    LCD.SetFontScale(0.5);
+    FEHIcon::Icon hook;
+    hook.SetProperties("Upgrade Hook",0,50,80,40,BLUE,GREEN);
+    hook.Draw();
+    FEHIcon::Icon bait;
+    bait.SetProperties("Upgrade Bait",0,150,80,40,BLUE,GREEN);
+    bait.Draw();
+    while(1){
+        while(!LCD.Touch(&notx,&noty)){};  
+        while(LCD.Touch(&x,&y)){};
+        if(hook.Pressed(x,y,0)){
+            player.upgradeHook();
+        }
+        if(bait.Pressed(x,y,0)){
+            player.upgradeBait();
+        }
+    }
 }
 
 
@@ -117,6 +206,15 @@ void mainMenu(){
                 LCD.SetBackgroundColor(BLACK);
                 LCD.Clear();
                 LCD.WriteRC("How to fish:",0,0);
+                LCD.SetFontScale(0.5);
+                LCD.WriteAt("Click at a point in the water to cast your line.",10,20);
+                LCD.WriteAt("When you get a bite, click on the screen when the",10,40);
+                LCD.WriteAt("white indicator is in the green section.",10,50);
+                LCD.WriteAt("After the day ends, you can buy upgrades to help",10,70);
+                LCD.WriteAt("you catch more fish.",10,80);
+                LCD.WriteAt("Make sure you still have enough money for the",10,100);
+                LCD.WriteAt("days quota or you will fail.",10,110);
+                LCD.SetFontScale(1);
                 FEHIcon::DrawIconArray(returnmenu,1,1,0,300,230,0,returnbutton,BLUE,GREEN);
                 FEHIcon::DrawIconArray(returnmenu,1,1,180,0,230,0,returnbutton,BLUE,GREEN);
                 while(!LCD.Touch(&notx,&noty)){};  
@@ -150,9 +248,11 @@ void mainMenu(){
 
 int main() {
     // Clear background
+    Character player;
     LCD.SetBackgroundColor(BLACK);
     LCD.Clear();
-    mainMenu();
+    //mainMenu();
+    showStore(player);
 
 
     while (1) {
