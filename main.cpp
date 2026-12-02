@@ -121,35 +121,8 @@ void Character::setFishCaught(){
 
 void Character::increaseDayAndQuota(){
     day++;
-    switch(day){
-        case (1):
-        quota=20;
-        break;
-       
-        case(2):
-        quota=25;
-        break;
-       
-        case(3):
-        quota=35;
-        break;
-         case(4):
-        quota=45;
-        break;
-        
-        case(5):
-        quota=55;
-        break;
-        
-        case(6):
-        quota=75;
-        break;
-        
-        case(7):
-        quota=95;
-        break;
-
-    }
+    int quotas[7] = {20, 25, 35, 55, 75, 95};
+    quota = quotas[day-1];
 }
 
 void Character::upgradeHook(){
