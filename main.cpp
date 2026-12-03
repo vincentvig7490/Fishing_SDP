@@ -13,7 +13,7 @@ FISH THAT YOU CAN CATCH (Rarer as you go down):
 Bluegill: $10 (Keep at 6" or above)
 Yellow Perch: $15 (Keep at 7" or above)
 Crappie: $20 (Keep at 9" or above)
-Chanell Catfish: $30 (Keep at 14" or above)
+Channel Catfish: $30 (Keep at 14" or above)
 Largemouth Bass:$50 (Keep at 12" or above)
 Walleye:$60 (Keep at 15" or above)
 Muskie:$150 (Keep at 30" or above)
@@ -393,50 +393,172 @@ void mainMenu(){
 void speciesInfo();
 
 void speciesInfo(){
-    char species[20];
-    strcpy(species,"Bluegill");
+    int x,y,notx,noty;
+    char species[20]={"Bluegill"};
     FEHIcon::Icon information;
     FEHIcon::Icon closeButton;
-    if(strcmp(species,"Bluegill")){
+    LCD.SetFontScale(0.5);
+    if(strcmp(species,"Bluegill")==0){
         //53 Max characters
         //Prolly do 50
-    LCD.SetFontScale(0.5);
+    LCD.SetFontColor(BLACK);
+    LCD.FillRectangle(0,50,320,125);
+    LCD.SetFontColor(WHITE);
     information.SetProperties("",0,50,320,125,GREEN,WHITE);
-    LCD.WriteAt("Bluegill sunfish appear throughout the state",0,65);
-    LCD.WriteAt("in nearly every body of water.",0,75);
-    LCD.WriteAt("They are most abundant in clear lakes and",0,85);
-    LCD.WriteAt("ponds that have some rooted aquatic vegetation",0,95);
-    LCD.WriteAt("They are usually not the dominant sunfish",0,105);
-    LCD.WriteAt("species in most streams but do make up a portion",0,115); 
-    LCD.WriteAt("of the overall sunfish population in nearly every stream.",0,125);
+    LCD.WriteAt("Bluegill are one of the most common fish in Ohio",5,65);
+    LCD.WriteAt("and live in almost every lake, pond, and stream in",5,75);
+    LCD.WriteAt("the state. In Lake Erie, they stick to shallow,",5,85);
+    LCD.WriteAt("weedy bays, harbors, and marshes near shore. Males",5,95);
+    LCD.WriteAt("build round nests in groups and guard the eggs",5,105);
+    LCD.WriteAt("until they hatch.",5,115);
     closeButton.SetProperties("X",0,50,15,15,RED,RED);
     information.Draw();
     closeButton.Draw();
+    while(!LCD.Touch(&notx,&noty)){};  
+    while(LCD.Touch(&x,&y)){}; 
+    if(closeButton.Pressed(x,y,1)){
+        lakeScene();
+    }
 
-    }/*else if(strcmp(species,"Yellow Perch")){
-        information.SetProperties();
-        closeButton();
-    }else if(strcmp(species,"Crappie")){
-        information.SetProperties();
-        closeButton("X");
+    }else if(strcmp(species,"Yellow Perch")==0){
+        LCD.SetFontColor(BLACK);
+        LCD.FillRectangle(0,50,320,125);
+        LCD.SetFontColor(WHITE);
+        information.SetProperties("",0,50,320,125,GREEN,WHITE);
+        LCD.WriteAt("Yellow perch are one of Lake Erie's most popular",5,65);
+        LCD.WriteAt("fish, easy to spot by their yellow sides and dark",5,75);
+        LCD.WriteAt("vertical bars. They swim in large schools, so",5,85);
+        LCD.WriteAt("where you catch one, there are usually more",5,95);
+        LCD.WriteAt("nearby. Lake Erie perch are famous for fish fries",5,105);
+        LCD.WriteAt("along the Ohio shore.",5,115);
+        closeButton.SetProperties("X",0,50,15,15,RED,RED);
+        information.Draw();
+        closeButton.Draw();
+        LCD.FillRectangle(0,50,320,125);
+        while(!LCD.Touch(&notx,&noty)){};  
+        while(LCD.Touch(&x,&y)){}; 
+        if(closeButton.Pressed(x,y,1)){
+            lakeScene();
+    }
 
-    }else if(strcmp(species,"Channell Catfish")){
-        information.SetProperties();
-        closeButton("X");
+    }else if(strcmp(species,"Crappie")==0){
+        LCD.SetFontColor(BLACK);
+        LCD.FillRectangle(0,50,320,125);
+        LCD.SetFontColor(WHITE);
+        information.SetProperties("",0,50,320,125,GREEN,WHITE);
+        LCD.WriteAt("Ohio has two kinds of crappie, black and white,",5,65);
+        LCD.WriteAt("and both live in Lake Erie's bays and harbors.",5,75);
+        LCD.WriteAt("They gather around underwater cover like fallen",5,85);
+        LCD.WriteAt("trees and docks. Crappie are most active at dawn",5,95);
+        LCD.WriteAt("and dusk, when they feed on small fish.",5,105);
+        closeButton.SetProperties("X",0,50,15,15,RED,RED);
+        information.Draw();
+        closeButton.Draw();
+        LCD.DrawRectangle(0,50,320,125);
+        while(!LCD.Touch(&notx,&noty)){};  
+        while(LCD.Touch(&x,&y)){}; 
+        if(closeButton.Pressed(x,y,1)){
+            lakeScene();
+    }
 
-    }else if(strcmp(species,"Largemouth Bass")){
-        information.SetProperties();
-        closeButton("X");
-    }else if(strcmp(species,"Walleye")){
-        information.SetProperties();
-        closeButton("X");
+    }else if(strcmp(species,"Channel Catfish")==0){
+        LCD.SetFontColor(BLACK);
+        LCD.FillRectangle(0,50,320,125);
+        LCD.SetFontColor(WHITE);
+        information.SetProperties("",0,50,320,125,GREEN,WHITE);
+        LCD.WriteAt("Channel catfish have taste buds all over their",5,65);
+        LCD.WriteAt("bodies, which helps them find food in dark, muddy",5,75);
+        LCD.WriteAt("water. You can tell them apart from other catfish",5,85);
+        LCD.WriteAt("by their deeply forked tail. They are common in",5,95);
+        LCD.WriteAt("Lake Erie's western basin and the rivers that flow",5,105);
+        LCD.WriteAt("into it.",5,115);
+        closeButton.SetProperties("X",0,50,15,15,RED,RED);
+        information.Draw();
+        closeButton.Draw();
+        LCD.DrawRectangle(0,50,320,125);
+        while(!LCD.Touch(&notx,&noty)){};  
+        while(LCD.Touch(&x,&y)){}; 
+        if(closeButton.Pressed(x,y,1)){
+            lakeScene();
+    }
 
-    }else if(strcmp(species,"Muskie")){
-        information.SetProperties();
-        closeButton("X");
+    }else if(strcmp(species,"Largemouth Bass")==0){
+        LCD.SetFontColor(BLACK);
+        LCD.FillRectangle(0,50,320,125);
+        LCD.SetFontColor(WHITE);
+        information.SetProperties("",0,50,320,125,GREEN,WHITE);
+        LCD.WriteAt("Largemouth bass are top predators that hide in",5,65);
+        LCD.WriteAt("weeds and ambush their prey. You can identify one",5,75);
+        LCD.WriteAt("by its upper jaw, which reaches past the back of",5,85);
+        LCD.WriteAt("its eye. In Lake Erie, they live in warm, weedy",5,95);
+        LCD.WriteAt("bays and marshes near shore.",5,105);
+        closeButton.SetProperties("X",5,50,15,15,RED,RED);
+        information.Draw();
+        closeButton.Draw();
+        LCD.DrawRectangle(0,50,320,125);
+        while(!LCD.Touch(&notx,&noty)){};  
+        while(LCD.Touch(&x,&y)){}; 
+        if(closeButton.Pressed(x,y,1)){
+            lakeScene();
+    }
 
-    }*/
+    }else if(strcmp(species,"Walleye")==0){
+        LCD.SetFontColor(BLACK);
+        LCD.FillRectangle(0,50,320,125);
+        LCD.SetFontColor(WHITE);
+        information.SetProperties("",0,50,320,125,GREEN,WHITE);
+        LCD.WriteAt("Lake Erie has one of the best walleye fisheries in",5,65);
+        LCD.WriteAt("the world. Walleye have shiny, reflective eyes",5,75);
+        LCD.WriteAt("that help them hunt in dim light, so they feed",5,85);
+        LCD.WriteAt("most at dawn, dusk, and night. Each spring, huge",5,95);
+        LCD.WriteAt("numbers swim up rivers like the Maumee and",5,105);
+        LCD.WriteAt("Sandusky to spawn.",5,115);
+        closeButton.SetProperties("X",0,50,15,15,RED,RED);
+        information.Draw();
+        closeButton.Draw();
+        LCD.DrawRectangle(0,50,320,125);
+        while(!LCD.Touch(&notx,&noty)){};  
+        while(LCD.Touch(&x,&y)){}; 
+        if(closeButton.Pressed(x,y,1)){
+            lakeScene();
+    }
+
+    }else if(strcmp(species,"Muskie")==0){
+        LCD.SetFontColor(BLACK);
+        LCD.FillRectangle(0,50,320,125);
+        LCD.SetFontColor(WHITE);
+        information.SetProperties("",0,50,320,125,GREEN,WHITE);
+        LCD.WriteAt("Muskellunge are native to Lake Erie but are rare",5,65);
+        LCD.WriteAt("there today. They are the largest member of the",5,75);
+        LCD.WriteAt("pike family and can grow over four feet long.",5,85);
+        LCD.WriteAt("Anglers call them the fish of 10,000 casts because",5,95);
+        LCD.WriteAt("they are so hard to catch.",5,105);
+        closeButton.SetProperties("X",0,50,15,15,RED,RED);
+        information.Draw();
+        closeButton.Draw();
+        LCD.DrawRectangle(0,50,320,125);
+        while(!LCD.Touch(&notx,&noty)){};  
+        while(LCD.Touch(&x,&y)){}; 
+        if(closeButton.Pressed(x,y,1)){
+            lakeScene();
+    }
+    }
     LCD.SetFontColor(1);
+}
+
+void dayCountDown();
+
+void dayCountDown(){
+    int seconds=120;
+    while(seconds>0){
+        LCD.SetFontColor(WHITE);
+        LCD.WriteAt(seconds,150,0);
+        Sleep(1000);
+        LCD.SetFontColor(LCD.ScaleColor(BLUE,1.2f));        
+        LCD.WriteAt(seconds,150,0);
+        seconds--;
+    }
+
 }
 
 int main() {
@@ -445,6 +567,8 @@ int main() {
     LCD.SetBackgroundColor(BLACK);
     LCD.Clear();
     //mainMenu();
+    lakeScene();
+    dayCountDown();
     //showStore(player);
   
 
