@@ -189,7 +189,7 @@ class Fish {
     int price;
 };
 
-// ------------------------------------ Main Screens -----------------------------------------------------------
+// ------------------------------------ Main Screens and Functions ---------------------------------------------
 
 void showStore(Character);
 
@@ -566,7 +566,7 @@ int main() {
     Character player;
     LCD.SetBackgroundColor(BLACK);
     LCD.Clear();
-    //mainMenu();
+    mainMenu();
     lakeScene();
     dayCountDown();
     //showStore(player);

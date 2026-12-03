@@ -1,0 +1,25 @@
+{
+    "tasks": [
+        {
+            "type": "process",
+            "label": "Build Fishing SDP simulator",
+            "command": "/usr/bin/make",
+            "args": [
+                "-C",
+                "${workspaceFolder}/../simulator_libraries",
+                "CC=/usr/bin/clang++",
+                "STUDENT_CPP_FILES=${workspaceFolder}/main.cpp",
+                "EXEC=Fishing_SDP/game.out"
+            ],
+            "options": {
+                "cwd": "${workspaceFolder}"
+            },
+            "problemMatcher": ["$gcc"],
+            "group": {
+                "kind": "build",
+                "isDefault": true
+            }
+        }
+    ],
+    "version": "2.0.0"
+}

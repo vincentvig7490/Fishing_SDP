@@ -1,0 +1,14 @@
+{
+    "configurations": [
+        {
+            "name": "Mac",
+            "compilerPath": "/usr/bin/clang++",
+            "includePath": [
+                "${workspaceFolder}",
+                "${workspaceFolder}/../simulator_libraries"
+            ],
+            "cppStandard": "c++14"
+        }
+    ],
+    "version": 4
+}
