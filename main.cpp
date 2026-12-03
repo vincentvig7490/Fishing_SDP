@@ -2,6 +2,7 @@
 #include "FEHUtility.h"
 #include <string>
 #include "FEHImages.h"
+#include <math.h>
 /*Screen goes from 0-319 in x*/
 /*Screen goes from 0-239 in y*/
 
@@ -62,7 +63,22 @@ Hook Level 1:$15
 Hook Level 2:$25
 Hook Level 3:$40
 
+
+QTE INFO:
+Marker Speed and Green zone Width:
+Bluegill & Perch: 200px/s, 70px
+Crappie & Catfish: 260px/s, 55px
+Bass & Walleye: 330 px/s, 40px
+Muskie: 400 px/s, 28px
+EACH HOOK UPGRADE ADDS 8 PIXELS TO THE GREEN ZONE
+GREEN ZONE WILL BE IN RANDOM PLACE ON THE QTE BAR
+
+
+
 */
+
+
+
 
 
 // ------------------------------------ Character Class -----------------------------------------------------------
@@ -80,6 +96,8 @@ class Character{
     int getHookLevel();
     int getBaitLevel();
     int getCurrentMoney();
+    int getTimeLeft();
+    void setTimeLeft(int);
 
     private:
     int currentMoney;
@@ -90,6 +108,7 @@ class Character{
     int quota;
     int hookLevel;
     int baitLevel;
+    int timeLeft;
 };
 
 /**
@@ -105,6 +124,15 @@ Character::Character(){
     quota=0;
     hookLevel=0;
     baitLevel=0;
+    timeLeft=120;
+}
+
+int Character::getTimeLeft(){
+    return timeLeft;
+}
+
+void Character::setTimeLeft(int x){
+    timeLeft+=x;
 }
 
 /**
@@ -153,6 +181,7 @@ void Character::increaseDayAndQuota(){
     day++;
     int quotas[7] = {20, 25, 35, 55, 75, 95};
     quota = quotas[day-1];
+    timeLeft=120;
 }
 
 /**
@@ -414,6 +443,7 @@ void speciesInfo(){
     closeButton.SetProperties("X",0,50,15,15,RED,RED);
     information.Draw();
     closeButton.Draw();
+    LCD.SetFontColor(1);
     while(!LCD.Touch(&notx,&noty)){};  
     while(LCD.Touch(&x,&y)){}; 
     if(closeButton.Pressed(x,y,1)){
@@ -435,6 +465,7 @@ void speciesInfo(){
         information.Draw();
         closeButton.Draw();
         LCD.FillRectangle(0,50,320,125);
+        LCD.SetFontScale(1);
         while(!LCD.Touch(&notx,&noty)){};  
         while(LCD.Touch(&x,&y)){}; 
         if(closeButton.Pressed(x,y,1)){
@@ -454,7 +485,8 @@ void speciesInfo(){
         closeButton.SetProperties("X",0,50,15,15,RED,RED);
         information.Draw();
         closeButton.Draw();
-        LCD.DrawRectangle(0,50,320,125);
+        LCD.FillRectangle(0,50,320,125);
+        LCD.SetFontScale(1);
         while(!LCD.Touch(&notx,&noty)){};  
         while(LCD.Touch(&x,&y)){}; 
         if(closeButton.Pressed(x,y,1)){
@@ -475,7 +507,8 @@ void speciesInfo(){
         closeButton.SetProperties("X",0,50,15,15,RED,RED);
         information.Draw();
         closeButton.Draw();
-        LCD.DrawRectangle(0,50,320,125);
+        LCD.FillRectangle(0,50,320,125);
+        LCD.SetFontScale(1);
         while(!LCD.Touch(&notx,&noty)){};  
         while(LCD.Touch(&x,&y)){}; 
         if(closeButton.Pressed(x,y,1)){
@@ -495,7 +528,8 @@ void speciesInfo(){
         closeButton.SetProperties("X",5,50,15,15,RED,RED);
         information.Draw();
         closeButton.Draw();
-        LCD.DrawRectangle(0,50,320,125);
+        LCD.FillRectangle(0,50,320,125);
+        LCD.SetFontScale(1);
         while(!LCD.Touch(&notx,&noty)){};  
         while(LCD.Touch(&x,&y)){}; 
         if(closeButton.Pressed(x,y,1)){
@@ -516,7 +550,8 @@ void speciesInfo(){
         closeButton.SetProperties("X",0,50,15,15,RED,RED);
         information.Draw();
         closeButton.Draw();
-        LCD.DrawRectangle(0,50,320,125);
+        LCD.FillRectangle(0,50,320,125);
+        LCD.SetFontScale(1);
         while(!LCD.Touch(&notx,&noty)){};  
         while(LCD.Touch(&x,&y)){}; 
         if(closeButton.Pressed(x,y,1)){
@@ -536,28 +571,52 @@ void speciesInfo(){
         closeButton.SetProperties("X",0,50,15,15,RED,RED);
         information.Draw();
         closeButton.Draw();
-        LCD.DrawRectangle(0,50,320,125);
+        LCD.FillRectangle(0,50,320,125);
+        LCD.SetFontScale(1);
         while(!LCD.Touch(&notx,&noty)){};  
         while(LCD.Touch(&x,&y)){}; 
         if(closeButton.Pressed(x,y,1)){
             lakeScene();
     }
     }
-    LCD.SetFontColor(1);
 }
 
-void dayCountDown();
+void dayCountDown(Character);
 
-void dayCountDown(){
-    int seconds=120;
-    while(seconds>0){
+void dayCountDown(Character player){
+    LCD.SetFontScale(0.5);
+    LCD.SetFontColor(LCD.ScaleColor(BLUE,1.2f)); 
+    LCD.WriteAt(player.getTimeLeft(),150,0); 
+    while(player.getTimeLeft()>0){
         LCD.SetFontColor(WHITE);
-        LCD.WriteAt(seconds,150,0);
+        LCD.WriteAt(player.getTimeLeft(),150,0);
         Sleep(1000);
         LCD.SetFontColor(LCD.ScaleColor(BLUE,1.2f));        
-        LCD.WriteAt(seconds,150,0);
-        seconds--;
+        LCD.WriteAt(player.getTimeLeft(),150,0);
+        player.setTimeLeft(-1);
     }
+
+}
+//The x and y are inputs of where the user will click.
+//Where they click is where the bobber will go.
+void castLine(int,int);
+
+void castLine(int endx, int endy){
+    LCD.SetFontColor(BLACK);
+    int startx=200,starty=80;
+    float t=0.0;
+    int vx=(endx-startx),vy=(endy-starty-(0.5)*(300));
+    int x=0,y=0;
+    for(int i=0;i<=200.0;i++){
+        t=i/200.0;
+        x=(vx)*t+startx;
+        y=(vy)*t+(0.5)*(300)*pow(t,2)+starty;
+        LCD.DrawPixel(x,y);
+        Sleep(1);
+    }
+    LCD.SetFontColor(RED);
+    LCD.DrawPixel(endx,endy);
+    LCD.SetFontColor(BLACK);
 
 }
 
@@ -566,10 +625,12 @@ int main() {
     Character player;
     LCD.SetBackgroundColor(BLACK);
     LCD.Clear();
-    mainMenu();
     lakeScene();
-    dayCountDown();
-    //showStore(player);
+    dayCountDown(player);
+
+
+  
+    
   
 
 
