@@ -4,6 +4,7 @@
 #include "FEHImages.h"
 #include <math.h>
 #include <cstring>
+#include "FEHRandom.h"
 /*Screen goes from 0-319 in x*/
 /*Screen goes from 0-239 in y*/
 
@@ -315,6 +316,52 @@ int Fish::getQTETier() {
 }
 // ------------------------------------ Main Screens and Functions ---------------------------------------------
 
+/**
+ * Generates one fish using the player's bait level to determine probability.
+ * Returns a Fish object with a random length, base price, keeper length, and QTE tier.
+ */
+Fish genRandFish(Character& player) {
+    int baitLevel = player.getBaitLevel();
+    int roll = Random.RandInt() % 100;
+
+    // Columns: Bluegill, Perch, Crappie, Catfish, Bass, Walleye, Muskie.
+    int probabilities[4][7] = {
+        {50, 30, 20,  0,  0,  0, 0},
+        {35, 28, 22, 15,  0,  0, 0},
+        {25, 22, 18, 15, 12,  8, 0},
+        {24, 18, 16, 14, 13, 10, 5}
+    };
+
+    int speciesIndex = 0;
+    int cumulative = 0;
+    for (int i = 0; i < 7; i++) {
+        cumulative += probabilities[baitLevel][i];
+        if (roll < cumulative) {
+            speciesIndex = i;
+            break;
+        }
+    }
+
+    // Each array uses the same species order as the probability table.
+    char names[7][20] = {
+        "Bluegill", "Yellow Perch", "Crappie", "Channel Catfish",
+        "Largemouth Bass", "Walleye", "Muskie"
+    };
+    int prices[7] = {10, 15, 20, 30, 50, 60, 150};
+    float keeperLengths[7] = {6, 7, 9, 14, 12, 15, 30};
+    int tiers[7] = {1, 1, 2, 2, 3, 3, 4};
+
+    // Store length bounds in tenths of an inch (40 = 4 in)
+    int minimumTenths[7] = {40, 50, 60, 100, 80, 100, 200};
+    int maximumTenths[7] = {100, 120, 150, 240, 220, 280, 450};
+    int minimum = minimumTenths[speciesIndex];
+    int maximum = maximumTenths[speciesIndex];
+    float fishLength =
+        (minimum + Random.RandInt() % (maximum - minimum + 1)) / 10.0f;
+
+    return Fish(names[speciesIndex], fishLength, prices[speciesIndex],
+                keeperLengths[speciesIndex], tiers[speciesIndex]);
+}
 
 void showStore(Character);
 
