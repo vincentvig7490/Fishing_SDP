@@ -363,6 +363,66 @@ Fish genRandFish(Character& player) {
                 keeperLengths[speciesIndex], tiers[speciesIndex]);
 }
 
+/**
+ * Method to determine whether the fish caught is of an appropriate length. If not, educate the player on why. 
+ * Information sourced from: 
+ * https://myfwc.com/fishing/basics/
+ * https://wildlife.ca.gov/Conservation/Marine/MLMA/Master-Plan/measures-to-regulate
+ */
+bool safeFishing(Fish& fish) {
+    // Fish exactly at the minimum length can be kept.
+    if (fish.getLength() >= fish.getMinLength())
+    {
+        return true;
+    }
+
+    // If the fish cannot be kept, explain why in an information screen.
+    LCD.SetBackgroundColor(BLACK);
+    LCD.Clear();
+    LCD.SetFontColor(WHITE);
+
+    LCD.SetFontScale(1.0);
+    LCD.WriteAt("Fish released", 70, 15);
+
+    LCD.SetFontScale(0.5);
+
+    LCD.WriteAt("Species:", 12, 50);
+    LCD.WriteAt(fish.getSpecies(), 110, 50);
+
+    LCD.WriteAt("Your fish:", 12, 75);
+    LCD.WriteAt(fish.getLength(), 110, 75);
+    LCD.WriteAt("inches", 180, 75);
+
+    LCD.WriteAt("Game keeper size:", 12, 100);
+    LCD.WriteAt(fish.getMinLength(), 125, 100);
+    LCD.WriteAt("inches", 195, 100);
+
+    LCD.WriteAt("This fish is too small to sell.", 12, 130);
+    LCD.WriteAt("Releasing small fish gives them a chance", 12, 145);
+    LCD.WriteAt("to grow and reproduce.", 12, 160);
+
+    LCD.WriteAt("Small fish may not have reproduced yet.", 12, 125);
+    LCD.WriteAt("Release them so they can grow and spawn.", 12, 140);
+    LCD.WriteAt("Size limits allow time to reproduce before", 12, 155);
+    LCD.WriteAt("harvest. Follow local size and catch limits.", 12, 170);
+
+    LCD.WriteAt("Tap to continue", 105, 215);
+
+    int x, y;
+
+    // Release the previous QTE touch before accepting a new tap.
+    while (LCD.Touch(&x, &y)) {}
+
+    // Wait for a fresh tap, then its release.
+    while (!LCD.Touch(&x, &y)) {}
+    while (LCD.Touch(&x, &y)) {}
+
+    LCD.SetFontScale(1.0);
+    LCD.SetFontColor(WHITE);
+
+    return false;
+}
+
 void showStore(Character);
 
 /**
