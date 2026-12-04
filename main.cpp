@@ -376,6 +376,7 @@ bool safeFishing(Fish& fish) {
         return true;
     }
 
+    //TODO: Make the safe fishing screen a popup instead of covering the entire screen
     // If the fish cannot be kept, explain why in an information screen.
     LCD.SetBackgroundColor(BLACK);
     LCD.Clear();
@@ -434,7 +435,6 @@ int calculateMoney(Fish& fish) {
 
     float sizeMult = fish.getLength() / fish.getMinLength();
     float salePrice = fish.getPrice() * sizeMult;
-
     return floor(salePrice);
 }
 
