@@ -423,6 +423,21 @@ bool safeFishing(Fish& fish) {
     return false;
 }
 
+
+/**
+ * Calculates how much money the player earns for the fish caught, based on rarity and proportional to length.
+ */
+int calculateMoney(Fish& fish) {
+    if (fish.getLength() < fish.getMinLength()) {
+        return 0;
+    }
+
+    float sizeMult = fish.getLength() / fish.getMinLength();
+    float salePrice = fish.getPrice() * sizeMult;
+
+    return floor(salePrice);
+}
+
 void showStore(Character);
 
 /**
