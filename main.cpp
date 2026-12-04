@@ -3,6 +3,7 @@
 #include <string>
 #include "FEHImages.h"
 #include <math.h>
+#include <cstring>
 /*Screen goes from 0-319 in x*/
 /*Screen goes from 0-239 in y*/
 
@@ -131,6 +132,7 @@ Character::Character(){
     hookLevel=0;
     baitLevel=0;
     timeLeft=120;
+    dailyEarnings = 0;
 }
 
 int Character::getTimeLeft(){
@@ -251,19 +253,66 @@ void Character::recordFishCaught(float length) {
 // ------------------------------------ Fish Class -----------------------------------------------------------
 class Fish {
     public: 
-    Fish(Character);
-    char getSpecies();
-    float getRarity();
+    Fish(char speciesName[], float fishLength, int basePrice, float keeperLength, int difficultyTier);
+    char* getSpecies();
     float getLength();
     int getPrice();
+    float getMinLength();
+    int getQTETier();
 
     private: 
     char species[20];
-    float rarity;
     float length; 
     int price;
+    float minimumLength;
+    int qteTier;
 };
 
+/**
+ * Constructor for the fish class. Initializes all properties of the fish based on the inputed values. 
+ */
+Fish::Fish(char speciesName[], float fishLength, int basePrice, float keeperLength, int difficultyTier) {
+    strcpy(species, speciesName);
+    length = fishLength;
+    price = basePrice;
+    minimumLength = keeperLength;
+    qteTier = difficultyTier;
+}
+
+/**
+ * Returns the name of the fish species as a pointer to the character array.
+ */
+char* Fish::getSpecies() {
+    return species;
+}
+
+/**
+ * Returns the length of the fish.
+ */
+float Fish::getLength() {
+    return length;
+}
+
+/**
+ * Returns the price of the fish.
+ */
+int Fish::getPrice() {
+    return price;
+}
+
+/**
+ * Returns the minimum length of the fish species necessary to keep it.
+ */
+float Fish::getMinLength() {
+    return minimumLength;
+}
+
+/**
+ * Returns the difficulty tier of the fish species, determining how hard it is to catch.
+ */
+int Fish::getQTETier() {
+    return qteTier;
+}
 // ------------------------------------ Main Screens and Functions ---------------------------------------------
 
 
