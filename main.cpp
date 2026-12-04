@@ -5,6 +5,7 @@
 #include <math.h>
 #include <cstring>
 #include "FEHRandom.h"
+#include <time.h>
 /*Screen goes from 0-319 in x*/
 /*Screen goes from 0-239 in y*/
 
@@ -49,21 +50,21 @@ Bait Level 3:
 
 
 Quota for Each Day:
-Day 1: $20
-Day 2: $25
-Day 3: $35
-Day 4: $45
-Day 5: $55
-Day 6: $75
-Day 7: $95
+Day 1: $90
+Day 2: $110
+Day 3: $130
+Day 4: $150
+Day 5: $170
+Day 6: $190
+Day 7: $210
 
 Upgrade Prices:
-Bait Level 1:$25
-Bait Level 2:$50
-Bait Level 3:$80
-Hook Level 1:$15
-Hook Level 2:$25
-Hook Level 3:$40
+Bait Level 1:$45
+Bait Level 2:$75
+Bait Level 3:$120
+Hook Level 1:$75
+Hook Level 2:$150
+Hook Level 3:$240
 
 
 QTE INFO:
@@ -105,6 +106,8 @@ class Character{
     void setTimeLeft(int);
     void recordFishSale(int);
     void recordFishCaught(float);
+    void showTimeLeft();
+    int getQuota();
 
     private:
     int currentMoney;
@@ -121,10 +124,10 @@ class Character{
 
 /**
  * Constructor for the Character class. 
- * Start player with $200 and initialize all other variables to 0.
+ * Initialize all  variables to 0.
  */
 Character::Character(){
-    currentMoney=200;
+    currentMoney=0;
     totalMoneyCollected=0;
     numFishCaught=0;
     largestFish=0;
@@ -132,8 +135,11 @@ Character::Character(){
     quota=0;
     hookLevel=0;
     baitLevel=0;
-    timeLeft=120;
+    timeLeft=60;
     dailyEarnings = 0;
+}
+int Character::getQuota(){
+    return quota;
 }
 
 int Character::getTimeLeft(){
@@ -142,6 +148,15 @@ int Character::getTimeLeft(){
 
 void Character::setTimeLeft(int x){
     timeLeft+=x;
+}
+
+void Character::showTimeLeft(){
+    LCD.SetFontColor(LCD.ScaleColor(BLUE,1.2));        
+    LCD.FillRectangle(150,0,15,10);
+    LCD.SetFontScale(0.5);
+    LCD.SetFontColor(WHITE);
+    LCD.WriteAt(timeLeft,150,0);
+    LCD.SetFontColor(1);
 }
 
 /**
@@ -207,9 +222,9 @@ void Character::setFishCaught(){
  */
 void Character::increaseDayAndQuota(){
     day++;
-    int quotas[7] = {20, 25, 35, 55, 75, 95};
+    int quotas[7] = {90, 110, 130, 150, 170,190,210};
     quota = quotas[day-1];
-    timeLeft=120;
+    timeLeft=60;
 }
 
 /**
@@ -315,6 +330,35 @@ int Fish::getQTETier() {
     return qteTier;
 }
 // ------------------------------------ Main Screens and Functions ---------------------------------------------
+
+void showMoney(Character);
+
+void showMoney(Character player){
+    LCD.SetFontScale(0.5);
+    LCD.SetFontColor((LCD.ScaleColor(BLUE,1.2f)));
+    LCD.FillRectangle(280,0,15,10);
+    LCD.SetFontColor(WHITE);
+    LCD.WriteAt("Money: ",225,0);
+    LCD.WriteAt(player.getCurrentMoney(),280,0);
+    LCD.SetFontScale(1);
+}
+
+void showQuota(Character);
+
+void showQuota(Character player){
+    LCD.SetFontScale(0.5);
+    LCD.SetFontColor((LCD.ScaleColor(BLUE,1.2f)));
+    LCD.FillRectangle(40,0,15,10);
+    LCD.SetFontColor(WHITE);
+    LCD.WriteAt("Quota: ",0,0);
+    LCD.WriteAt(player.getQuota(),40,0);
+    LCD.SetFontScale(1);
+}
+
+
+
+
+
 
 /**
  * Generates one fish using the player's bait level to determine probability.
@@ -445,8 +489,8 @@ void showStore(Character);
  */
 void showStore(Character player){
     int x,y,notx,noty;
-    int hookPrices[]={15,25,40};
-    int baitPrices[]={25,50,80};
+    int hookPrices[]={45,75,120};
+    int baitPrices[]={75,150,240};
     LCD.SetBackgroundColor(BLACK);
     LCD.Clear();
     LCD.WriteAt("Store:",0,0);
@@ -471,6 +515,9 @@ void showStore(Character player){
     LCD.WriteAt(hookPrices[player.getHookLevel()],37,50);
     LCD.WriteAt("$",30,150);
     LCD.WriteAt(baitPrices[player.getBaitLevel()],37,150);
+    FEHIcon::Icon continueButton;
+    continueButton.SetProperties("Continue",270,200,50,30,BLUE,GREEN);
+    continueButton.Draw();
     
     while(1){
         while(!LCD.Touch(&notx,&noty)){};  
@@ -520,6 +567,9 @@ void showStore(Character player){
                 LCD.WriteAt("MAX",32,150);
             }
         }
+        if(continueButton.Pressed(x,y,1)){
+            break;
+        }
     }
 }
 
@@ -544,7 +594,18 @@ void lakeScene(){
         int right = 280 - (i - 110) / 2; 
         LCD.DrawHorizontalLine(i, left, right);
     }
+    LCD.SetFontColor(BROWN);
+    LCD.DrawLine(220,110,200,85);
+    LCD.SetFontColor(BLACK);
 
+
+}
+void qteFun(Fish,Character);
+void qteFun(Fish fish,Character player){
+    LCD.SetFontColor(WHITE);
+    LCD.FillRectangle(5,225,310,10);
+    Sleep(3.0);
+    
 
 }
 
@@ -637,11 +698,12 @@ void mainMenu(){
     }
 }
 
-void speciesInfo();
+void speciesInfo(Fish fish);
 
-void speciesInfo(){
+void speciesInfo(Fish fish){
     int x,y,notx,noty;
-    char species[20]={"Bluegill"};
+    char species[20];
+    strcpy(species,fish.getSpecies());
     FEHIcon::Icon information;
     FEHIcon::Icon closeButton;
     LCD.SetFontScale(0.5);
@@ -652,16 +714,17 @@ void speciesInfo(){
     LCD.FillRectangle(0,50,320,125);
     LCD.SetFontColor(WHITE);
     information.SetProperties("",0,50,320,125,GREEN,WHITE);
-    LCD.WriteAt("Bluegill are one of the most common fish in Ohio",5,65);
-    LCD.WriteAt("and live in almost every lake, pond, and stream in",5,75);
-    LCD.WriteAt("the state. In Lake Erie, they stick to shallow,",5,85);
-    LCD.WriteAt("weedy bays, harbors, and marshes near shore. Males",5,95);
-    LCD.WriteAt("build round nests in groups and guard the eggs",5,105);
-    LCD.WriteAt("until they hatch.",5,115);
+    LCD.WriteAt("You Caught a Bluegill!",70,65);
+    LCD.WriteAt("Bluegill are one of the most common fish in Ohio",5,75);
+    LCD.WriteAt("and live in almost every lake, pond, and stream in",5,85);
+    LCD.WriteAt("the state. In Lake Erie, they stick to shallow,",5,95);
+    LCD.WriteAt("weedy bays, harbors, and marshes near shore. Males",5,105);
+    LCD.WriteAt("build round nests in groups and guard the eggs",5,115);
+    LCD.WriteAt("until they hatch.",5,125);
     closeButton.SetProperties("X",0,50,15,15,RED,RED);
     information.Draw();
     closeButton.Draw();
-    LCD.SetFontColor(1);
+    LCD.SetFontScale(1);
     while(!LCD.Touch(&notx,&noty)){};  
     while(LCD.Touch(&x,&y)){}; 
     if(closeButton.Pressed(x,y,1)){
@@ -673,16 +736,16 @@ void speciesInfo(){
         LCD.FillRectangle(0,50,320,125);
         LCD.SetFontColor(WHITE);
         information.SetProperties("",0,50,320,125,GREEN,WHITE);
-        LCD.WriteAt("Yellow perch are one of Lake Erie's most popular",5,65);
-        LCD.WriteAt("fish, easy to spot by their yellow sides and dark",5,75);
-        LCD.WriteAt("vertical bars. They swim in large schools, so",5,85);
-        LCD.WriteAt("where you catch one, there are usually more",5,95);
-        LCD.WriteAt("nearby. Lake Erie perch are famous for fish fries",5,105);
-        LCD.WriteAt("along the Ohio shore.",5,115);
+        LCD.WriteAt("You Caught a Yellow Perch!",50,65);
+        LCD.WriteAt("Yellow perch are one of Lake Erie's most popular",5,75);
+        LCD.WriteAt("fish, easy to spot by their yellow sides and dark",5,85);
+        LCD.WriteAt("vertical bars. They swim in large schools, so",5,95);
+        LCD.WriteAt("where you catch one, there are usually more",5,105);
+        LCD.WriteAt("nearby. Lake Erie perch are famous for fish fries",5,115);
+        LCD.WriteAt("along the Ohio shore.",5,125);
         closeButton.SetProperties("X",0,50,15,15,RED,RED);
         information.Draw();
         closeButton.Draw();
-        LCD.FillRectangle(0,50,320,125);
         LCD.SetFontScale(1);
         while(!LCD.Touch(&notx,&noty)){};  
         while(LCD.Touch(&x,&y)){}; 
@@ -695,15 +758,15 @@ void speciesInfo(){
         LCD.FillRectangle(0,50,320,125);
         LCD.SetFontColor(WHITE);
         information.SetProperties("",0,50,320,125,GREEN,WHITE);
-        LCD.WriteAt("Ohio has two kinds of crappie, black and white,",5,65);
-        LCD.WriteAt("and both live in Lake Erie's bays and harbors.",5,75);
-        LCD.WriteAt("They gather around underwater cover like fallen",5,85);
-        LCD.WriteAt("trees and docks. Crappie are most active at dawn",5,95);
-        LCD.WriteAt("and dusk, when they feed on small fish.",5,105);
+        LCD.WriteAt("You caught a Crappie!",70,65);
+        LCD.WriteAt("Ohio has two kinds of crappie, black and white,",5,75);
+        LCD.WriteAt("and both live in Lake Erie's bays and harbors.",5,85);
+        LCD.WriteAt("They gather around underwater cover like fallen",5,95);
+        LCD.WriteAt("trees and docks. Crappie are most active at dawn",5,105);
+        LCD.WriteAt("and dusk, when they feed on small fish.",5,115);
         closeButton.SetProperties("X",0,50,15,15,RED,RED);
         information.Draw();
         closeButton.Draw();
-        LCD.FillRectangle(0,50,320,125);
         LCD.SetFontScale(1);
         while(!LCD.Touch(&notx,&noty)){};  
         while(LCD.Touch(&x,&y)){}; 
@@ -716,16 +779,16 @@ void speciesInfo(){
         LCD.FillRectangle(0,50,320,125);
         LCD.SetFontColor(WHITE);
         information.SetProperties("",0,50,320,125,GREEN,WHITE);
-        LCD.WriteAt("Channel catfish have taste buds all over their",5,65);
-        LCD.WriteAt("bodies, which helps them find food in dark, muddy",5,75);
-        LCD.WriteAt("water. You can tell them apart from other catfish",5,85);
-        LCD.WriteAt("by their deeply forked tail. They are common in",5,95);
-        LCD.WriteAt("Lake Erie's western basin and the rivers that flow",5,105);
-        LCD.WriteAt("into it.",5,115);
+        LCD.WriteAt("You Caught a Catfish!",60,65);
+        LCD.WriteAt("Channel catfish have taste buds all over their",5,75);
+        LCD.WriteAt("bodies, which helps them find food in dark, muddy",5,85);
+        LCD.WriteAt("water. You can tell them apart from other catfish",5,95);
+        LCD.WriteAt("by their deeply forked tail. They are common in",5,105);
+        LCD.WriteAt("Lake Erie's western basin and the rivers that flow",5,115);
+        LCD.WriteAt("into it.",5,125);
         closeButton.SetProperties("X",0,50,15,15,RED,RED);
         information.Draw();
         closeButton.Draw();
-        LCD.FillRectangle(0,50,320,125);
         LCD.SetFontScale(1);
         while(!LCD.Touch(&notx,&noty)){};  
         while(LCD.Touch(&x,&y)){}; 
@@ -738,15 +801,15 @@ void speciesInfo(){
         LCD.FillRectangle(0,50,320,125);
         LCD.SetFontColor(WHITE);
         information.SetProperties("",0,50,320,125,GREEN,WHITE);
-        LCD.WriteAt("Largemouth bass are top predators that hide in",5,65);
-        LCD.WriteAt("weeds and ambush their prey. You can identify one",5,75);
-        LCD.WriteAt("by its upper jaw, which reaches past the back of",5,85);
-        LCD.WriteAt("its eye. In Lake Erie, they live in warm, weedy",5,95);
-        LCD.WriteAt("bays and marshes near shore.",5,105);
+        LCD.WriteAt("You caught a Bass!",75,65);
+        LCD.WriteAt("Largemouth bass are top predators that hide in",5,75);
+        LCD.WriteAt("weeds and ambush their prey. You can identify one",5,85);
+        LCD.WriteAt("by its upper jaw, which reaches past the back of",5,95);
+        LCD.WriteAt("its eye. In Lake Erie, they live in warm, weedy",5,105);
+        LCD.WriteAt("bays and marshes near shore.",5,115);
         closeButton.SetProperties("X",5,50,15,15,RED,RED);
         information.Draw();
         closeButton.Draw();
-        LCD.FillRectangle(0,50,320,125);
         LCD.SetFontScale(1);
         while(!LCD.Touch(&notx,&noty)){};  
         while(LCD.Touch(&x,&y)){}; 
@@ -759,16 +822,16 @@ void speciesInfo(){
         LCD.FillRectangle(0,50,320,125);
         LCD.SetFontColor(WHITE);
         information.SetProperties("",0,50,320,125,GREEN,WHITE);
-        LCD.WriteAt("Lake Erie has one of the best walleye fisheries in",5,65);
-        LCD.WriteAt("the world. Walleye have shiny, reflective eyes",5,75);
-        LCD.WriteAt("that help them hunt in dim light, so they feed",5,85);
-        LCD.WriteAt("most at dawn, dusk, and night. Each spring, huge",5,95);
-        LCD.WriteAt("numbers swim up rivers like the Maumee and",5,105);
-        LCD.WriteAt("Sandusky to spawn.",5,115);
+        LCD.WriteAt("You Caught a Walleye!",60,65);
+        LCD.WriteAt("Lake Erie has one of the best walleye fisheries in",5,75);
+        LCD.WriteAt("the world. Walleye have shiny, reflective eyes",5,85);
+        LCD.WriteAt("that help them hunt in dim light, so they feed",5,95);
+        LCD.WriteAt("most at dawn, dusk, and night. Each spring, huge",5,105);
+        LCD.WriteAt("numbers swim up rivers like the Maumee and",5,115);
+        LCD.WriteAt("Sandusky to spawn.",5,125);
         closeButton.SetProperties("X",0,50,15,15,RED,RED);
         information.Draw();
         closeButton.Draw();
-        LCD.FillRectangle(0,50,320,125);
         LCD.SetFontScale(1);
         while(!LCD.Touch(&notx,&noty)){};  
         while(LCD.Touch(&x,&y)){}; 
@@ -781,15 +844,15 @@ void speciesInfo(){
         LCD.FillRectangle(0,50,320,125);
         LCD.SetFontColor(WHITE);
         information.SetProperties("",0,50,320,125,GREEN,WHITE);
-        LCD.WriteAt("Muskellunge are native to Lake Erie but are rare",5,65);
-        LCD.WriteAt("there today. They are the largest member of the",5,75);
-        LCD.WriteAt("pike family and can grow over four feet long.",5,85);
-        LCD.WriteAt("Anglers call them the fish of 10,000 casts because",5,95);
-        LCD.WriteAt("they are so hard to catch.",5,105);
+        LCD.WriteAt("You Caught a Muskie!",20,65);
+        LCD.WriteAt("Muskellunge are native to Lake Erie but are rare",5,75);
+        LCD.WriteAt("there today. They are the largest member of the",5,85);
+        LCD.WriteAt("pike family and can grow over four feet long.",5,95);
+        LCD.WriteAt("Anglers call them the fish of 10,000 casts because",5,105);
+        LCD.WriteAt("they are so hard to catch.",5,15);
         closeButton.SetProperties("X",0,50,15,15,RED,RED);
         information.Draw();
         closeButton.Draw();
-        LCD.FillRectangle(0,50,320,125);
         LCD.SetFontScale(1);
         while(!LCD.Touch(&notx,&noty)){};  
         while(LCD.Touch(&x,&y)){}; 
@@ -798,38 +861,23 @@ void speciesInfo(){
     }
     }
 }
-
-void dayCountDown(Character);
-
-void dayCountDown(Character player){
-    LCD.SetFontScale(0.5);
-    LCD.SetFontColor(LCD.ScaleColor(BLUE,1.2f)); 
-    LCD.WriteAt(player.getTimeLeft(),150,0); 
-    while(player.getTimeLeft()>0){
-        LCD.SetFontColor(WHITE);
-        LCD.WriteAt(player.getTimeLeft(),150,0);
-        Sleep(1000);
-        LCD.SetFontColor(LCD.ScaleColor(BLUE,1.2f));        
-        LCD.WriteAt(player.getTimeLeft(),150,0);
-        player.setTimeLeft(-1);
-    }
-
-}
 //The x and y are inputs of where the user will click.
 //Where they click is where the bobber will go.
 void castLine(int,int);
 
 void castLine(int endx, int endy){
     LCD.SetFontColor(BLACK);
-    int startx=200,starty=80;
+    int startx=200,starty=85;
     float t=0.0;
     int vx=(endx-startx),vy=(endy-starty-(0.5)*(300));
-    int x=0,y=0;
-    for(int i=0;i<=200.0;i++){
-        t=i/200.0;
+    int x=0,y=0,prevx=startx,prevy=starty;
+    for(int i=0;i<=25.0;i++){
+        t=i/25.0;
         x=(vx)*t+startx;
         y=(vy)*t+(0.5)*(300)*pow(t,2)+starty;
-        LCD.DrawPixel(x,y);
+        LCD.DrawLine(prevx,prevy,x,y);
+        prevx=x;
+        prevy=y;
         Sleep(1);
     }
     LCD.SetFontColor(RED);
@@ -838,23 +886,40 @@ void castLine(int endx, int endy){
 
 }
 
-int main() {
-    // Clear background
-    Character player;
-    LCD.SetBackgroundColor(BLACK);
-    LCD.Clear();
+void fishingLoop(Character);
+
+void fishingLoop(Character player){
+    bool cast=false;
     lakeScene();
-    dayCountDown(player);
+    while(player.getTimeLeft()>0){   
+        int x,y;
+
+        showMoney(player);
+        player.showTimeLeft();
+        showQuota(player);
+        player.setTimeLeft(-1);
+        int t=time(NULL);
+        while((time(NULL)-t)<1){
+            if(LCD.Touch(&x,&y)){
+                castLine(x,y);
+                cast=true;
+            }
+        }
+    }
+
+
+}
+
+
+int main() {
+    Character player;
+    player.increaseDayAndQuota();
+    fishingLoop(player);
+
 
 
   
     
   
 
-
-    while (1) {
-        LCD.Update();
-        // Never end
-    }
-    return 0;
 }
