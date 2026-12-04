@@ -97,11 +97,17 @@ class Character{
     int getBaitLevel();
     int getCurrentMoney();
     int getTimeLeft();
+    int getDailyEarnings();
+    void addDailyEarnings(int);
+    void resetDailyEarnings();
     void setTimeLeft(int);
+    void recordFishSale(int);
+    void recordFishCaught(float);
 
     private:
     int currentMoney;
     int totalMoneyCollected;
+    int dailyEarnings;
     int numFishCaught;
     float largestFish;
     int day;
@@ -168,6 +174,25 @@ void Character::setMoney(int x){
 }
 
 /**
+ * Returns the total amount of money the player has earned for the duration of the day. 
+ */
+int Character::getDailyEarnings() {
+    return dailyEarnings;
+}
+
+/**
+ * Increases the day's earnings by x
+ */
+void Character::addDailyEarnings(int x) {
+    dailyEarnings += x;
+}
+/**
+ * Resets the dailyEarnings to 0
+ */
+void Character::resetDailyEarnings() {
+    dailyEarnings = 0;
+}
+/**
  * Increments the fish caught statistic.
  */
 void Character::setFishCaught(){
@@ -202,6 +227,27 @@ void Character::upgradeBait(){
     }
 }
 
+/**
+ * Method to update all three Character variables that track earnings: 
+ * currentMoney, totalMoneyCollected, dailyEarnings
+ */
+void Character::recordFishSale(int amount) {
+    currentMoney += amount;
+    totalMoneyCollected += amount;
+    dailyEarnings += amount;
+}
+
+/**
+ * Method to update all stats related to tracking fish:
+ * numFishCaught and largestFish
+ */
+void Character::recordFishCaught(float length) {
+    numFishCaught++;
+    if (length > largestFish) {
+        largestFish = length;
+    }
+}
+
 // ------------------------------------ Fish Class -----------------------------------------------------------
 class Fish {
     public: 
@@ -219,6 +265,7 @@ class Fish {
 };
 
 // ------------------------------------ Main Screens and Functions ---------------------------------------------
+
 
 void showStore(Character);
 
