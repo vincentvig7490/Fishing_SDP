@@ -81,9 +81,6 @@ GREEN ZONE WILL BE IN RANDOM PLACE ON THE QTE BAR
 */
 
 
-
-
-
 // ------------------------------------ Character Class -----------------------------------------------------------
 /**
  * Class to store and update the player's statistics throughout the week.
@@ -108,9 +105,9 @@ class Character{
     void recordFishCaught(float);
     void showTimeLeft();
     int getQuota();
+    int getFishCaught();
     int getTotalMoneyCollected();
     float getLargestFish();
-    int getNumFishCaught();
 
     private:
     int currentMoney;
@@ -142,12 +139,8 @@ Character::Character(){
     dailyEarnings = 0;
 }
 
-int Character::getNumFishCaught(){
+int Character::getFishCaught(){
     return numFishCaught;
-}
-
-float Character::getLargestFish(){
-    return largestFish;
 }
 
 int Character::getTotalMoneyCollected(){
@@ -284,7 +277,21 @@ void Character::recordFishCaught(float length) {
     }
 }
 
+
+/**
+ * 
+ */
+
+/**
+ * 
+ */
+float Character::getLargestFish() {
+    return largestFish;
+}
 // ------------------------------------ Fish Class -----------------------------------------------------------
+/**
+ * Class to represent each fish and corresponding statistics that the player catches
+ */
 class Fish {
     public: 
     Fish(char speciesName[], float fishLength, int basePrice, float keeperLength, int difficultyTier);
@@ -351,6 +358,9 @@ int Fish::getQTETier() {
 
 void showMoney(Character);
 
+/**
+ * Prints the text on the screen which displays how much money the player currently has
+ */
 void showMoney(Character player){
     LCD.SetFontScale(0.5);
     LCD.SetFontColor((LCD.ScaleColor(BLUE,1.2f)));
@@ -363,6 +373,9 @@ void showMoney(Character player){
 
 void showQuota(Character);
 
+/**
+ * Prints the text on the screen which displays the quota for the day. 
+ */
 void showQuota(Character player){
     LCD.SetFontScale(0.5);
     LCD.SetFontColor((LCD.ScaleColor(BLUE,1.2f)));
@@ -372,11 +385,6 @@ void showQuota(Character player){
     LCD.WriteAt(player.getQuota(),40,0);
     LCD.SetFontScale(1);
 }
-
-
-
-
-
 
 /**
  * Generates one fish using the player's bait level to determine probability.
@@ -438,6 +446,7 @@ bool safeFishing(Fish& fish) {
         return true;
     }
 
+    //TODO: Make the safe fishing screen a popup instead of covering the entire screen
     // If the fish cannot be kept, explain why in an information screen.
     LCD.SetBackgroundColor(BLACK);
     LCD.Clear();
@@ -455,18 +464,14 @@ bool safeFishing(Fish& fish) {
     LCD.WriteAt(fish.getLength(), 110, 75);
     LCD.WriteAt("inches", 180, 75);
 
-    LCD.WriteAt("Game keeper size:", 12, 100);
+    LCD.WriteAt("Valid size:", 12, 100);
     LCD.WriteAt(fish.getMinLength(), 125, 100);
     LCD.WriteAt("inches", 195, 100);
 
-    LCD.WriteAt("This fish is too small to sell.", 12, 130);
-    LCD.WriteAt("Releasing small fish gives them a chance", 12, 145);
-    LCD.WriteAt("to grow and reproduce.", 12, 160);
-
     LCD.WriteAt("Small fish may not have reproduced yet.", 12, 125);
     LCD.WriteAt("Release them so they can grow and spawn.", 12, 140);
-    LCD.WriteAt("Size limits allow time to reproduce before", 12, 155);
-    LCD.WriteAt("harvest. Follow local size and catch limits.", 12, 170);
+    LCD.WriteAt("This allows fish time to reproduce before", 12, 155);
+    LCD.WriteAt("harvest. Size limits might vary by area.", 12, 170);
 
     LCD.WriteAt("Tap to continue", 105, 215);
 
@@ -496,99 +501,160 @@ int calculateMoney(Fish& fish) {
 
     float sizeMult = fish.getLength() / fish.getMinLength();
     float salePrice = fish.getPrice() * sizeMult;
-
     return floor(salePrice);
 }
 
-void showStore(Character);
+void showStore(Character& player);
 
 /**
  * Displays the Store page, allowing the user to upgrade bait and hook levels and decreasing money accordingly.
  */
-void showStore(Character player){
-    int x,y,notx,noty;
-    int hookPrices[]={45,75,120};
-    int baitPrices[]={75,150,240};
+void showStore(Character& player){
+{
+    int x, y, notx, noty;
+    int hookPrices[] = {45, 75, 120};
+    int baitPrices[] = {75, 150, 240};
+
+    char hookLabel[] = "Upgrade Hook";
+    char baitLabel[] = "Upgrade Bait";
+    char continueLabel[] = "Continue";
+
     LCD.SetBackgroundColor(BLACK);
     LCD.Clear();
-    LCD.WriteAt("Store:",0,0);
-    LCD.SetFontScale(0.5);
-    LCD.WriteAt("Money: $",225,0);
-    LCD.WriteAt(player.getCurrentMoney(),280,0);
-    FEHIcon::Icon hook;
-    hook.SetProperties("Upgrade Hook",0,50,80,40,BLUE,GREEN);
-    hook.Draw();
-    FEHIcon::Icon bait;
-    bait.SetProperties("Upgrade Bait",0,150,80,40,BLUE,GREEN);
-    bait.Draw();
-    LCD.WriteAt("This upgrade allows you to catch",90,50);
-    LCD.WriteAt("fish easier",90,60);
-    LCD.WriteAt("This upgrade allows you to catch",90,150);
-    LCD.WriteAt("rarer fish easier",90,160);
-    LCD.WriteAt("Current Level:",0,90);
-    LCD.WriteAt(player.getHookLevel(),0,100);
-    LCD.WriteAt("Current Level:",0,190);
-    LCD.WriteAt(player.getBaitLevel(),0,200);
-    LCD.WriteAt("$",30,50);
-    LCD.WriteAt(hookPrices[player.getHookLevel()],37,50);
-    LCD.WriteAt("$",30,150);
-    LCD.WriteAt(baitPrices[player.getBaitLevel()],37,150);
-    FEHIcon::Icon continueButton;
-    continueButton.SetProperties("Continue",270,200,50,30,BLUE,GREEN);
-    continueButton.Draw();
-    
-    while(1){
-        while(!LCD.Touch(&notx,&noty)){};  
-        while(LCD.Touch(&x,&y)){};
-        if((hook.Pressed(x,y,1))&&(player.getCurrentMoney()>=hookPrices[player.getHookLevel()])&&(player.getHookLevel()<3)){
-            //Decrease money based off upgrade
-            LCD.SetFontColor(BLACK);
-            LCD.WriteAt(player.getCurrentMoney(),280,0);
-            player.setMoney(-1*(hookPrices[player.getHookLevel()]));
-            LCD.SetFontColor(WHITE);
-            LCD.WriteAt(player.getCurrentMoney(),280,0);
-            //Increase hook level based of upgrade
-            LCD.SetFontColor(BLACK);
-            LCD.WriteAt(player.getHookLevel(),0,100);
-            LCD.WriteAt(hookPrices[player.getHookLevel()],37,50);
-            LCD.SetFontColor(GREEN);
-            player.upgradeHook();
-            LCD.WriteAt(player.getHookLevel(),0,100);
-            if(player.getHookLevel()<3){
-                LCD.WriteAt(hookPrices[player.getHookLevel()],37,50);
-            }else{
-                LCD.SetFontColor(BLACK);
-                LCD.WriteAt("$",30,50);
-                LCD.SetFontColor(GREEN);
-                LCD.WriteAt("MAX",32,50);
-            }
+    LCD.SetFontScale(1.0);
+    LCD.SetFontColor(WHITE);
+    LCD.WriteAt("Store:", 0, 0);
 
-        }
-        if((bait.Pressed(x,y,1))&&(player.getCurrentMoney()>=baitPrices[player.getBaitLevel()])&&(player.getBaitLevel()<3)){
+    LCD.SetFontScale(0.5);
+    LCD.WriteAt("Money: $", 225, 0);
+    LCD.WriteAt(player.getCurrentMoney(), 280, 0);
+
+    FEHIcon::Icon hook;
+    hook.SetProperties(hookLabel, 0, 50, 80, 40, BLUE, GREEN);
+    hook.Draw();
+
+    FEHIcon::Icon bait;
+    bait.SetProperties(baitLabel, 0, 150, 80, 40, BLUE, GREEN);
+    bait.Draw();
+
+    LCD.WriteAt("This upgrade makes it easier to", 90, 50);
+    LCD.WriteAt("catch fish.", 90, 60);
+    LCD.WriteAt("This upgrade allows you to catch", 90, 150);
+    LCD.WriteAt("rarer fish.", 90, 160);
+
+    LCD.WriteAt("Current Level:", 0, 90);
+    LCD.WriteAt(player.getHookLevel(), 0, 100);
+    LCD.WriteAt("Current Level:", 0, 190);
+    LCD.WriteAt(player.getBaitLevel(), 0, 200);
+
+    // Only read a price when another upgrade is available.
+    if (player.getHookLevel() < 3)
+    {
+        LCD.WriteAt("$", 30, 50);
+        LCD.WriteAt(hookPrices[player.getHookLevel()], 37, 50);
+    }
+    else
+    {
+        LCD.WriteAt("MAX", 32, 50);
+    }
+
+    if (player.getBaitLevel() < 3)
+    {
+        LCD.WriteAt("$", 30, 150);
+        LCD.WriteAt(baitPrices[player.getBaitLevel()], 37, 150);
+    }
+    else
+    {
+        LCD.WriteAt("MAX", 32, 150);
+    }
+
+    FEHIcon::Icon continueButton;
+    continueButton.SetProperties(
+        continueLabel, 270, 200, 50, 30, BLUE, GREEN
+    );
+    continueButton.Draw();
+
+    // Release any touch left over from the previous screen.
+    while (LCD.Touch(&notx, &noty)) {}
+
+    while (true)
+    {
+        while (!LCD.Touch(&notx, &noty)) {}
+        while (LCD.Touch(&x, &y)) {}
+
+        if (hook.Pressed(x, y, 1) && player.getHookLevel() < 3 && player.getCurrentMoney() >= hookPrices[player.getHookLevel()])
+        {
+            // Decrease money based on the current upgrade price.
             LCD.SetFontColor(BLACK);
-            LCD.WriteAt(player.getCurrentMoney(),280,0);
+            LCD.WriteAt(player.getCurrentMoney(), 280, 0);
+            player.setMoney(-hookPrices[player.getHookLevel()]);
             LCD.SetFontColor(WHITE);
-            player.setMoney(-1*(baitPrices[player.getBaitLevel()]));
-            LCD.WriteAt(player.getCurrentMoney(),280,0);
+            LCD.WriteAt(player.getCurrentMoney(), 280, 0);
+
+            // Erase the old level and price before upgrading.
             LCD.SetFontColor(BLACK);
-            LCD.WriteAt(baitPrices[player.getBaitLevel()],37,150);
-            LCD.WriteAt(player.getBaitLevel(),0,200);
+            LCD.WriteAt(player.getHookLevel(), 0, 100);
+            LCD.WriteAt(hookPrices[player.getHookLevel()], 37, 50);
+
+            player.upgradeHook();
+
             LCD.SetFontColor(GREEN);
-            player.upgradeBait();
-            LCD.WriteAt(player.getBaitLevel(),0,200);
-            if(player.getBaitLevel()<3){
-                LCD.WriteAt(baitPrices[player.getBaitLevel()],37,150);
-            }else{
+            LCD.WriteAt(player.getHookLevel(), 0, 100);
+
+            if (player.getHookLevel() < 3)
+            {
+                LCD.WriteAt(hookPrices[player.getHookLevel()], 37, 50);
+            }
+            else
+            {
                 LCD.SetFontColor(BLACK);
-                LCD.WriteAt("$",30,150);
+                LCD.WriteAt("$", 30, 50);
                 LCD.SetFontColor(GREEN);
-                LCD.WriteAt("MAX",32,150);
+                LCD.WriteAt("MAX", 32, 50);
             }
         }
-        if(continueButton.Pressed(x,y,1)){
+
+        if (bait.Pressed(x, y, 1) && player.getBaitLevel() < 3 && player.getCurrentMoney() >= baitPrices[player.getBaitLevel()])
+        {
+            // Decrease money based on the current upgrade price.
+            LCD.SetFontColor(BLACK);
+            LCD.WriteAt(player.getCurrentMoney(), 280, 0);
+            player.setMoney(-baitPrices[player.getBaitLevel()]);
+            LCD.SetFontColor(WHITE);
+            LCD.WriteAt(player.getCurrentMoney(), 280, 0);
+
+            // Erase the old level and price before upgrading.
+            LCD.SetFontColor(BLACK);
+            LCD.WriteAt(baitPrices[player.getBaitLevel()], 37, 150);
+            LCD.WriteAt(player.getBaitLevel(), 0, 200);
+
+            player.upgradeBait();
+
+            LCD.SetFontColor(GREEN);
+            LCD.WriteAt(player.getBaitLevel(), 0, 200);
+
+            if (player.getBaitLevel() < 3)
+            {
+                LCD.WriteAt(baitPrices[player.getBaitLevel()], 37, 150);
+            }
+            else
+            {
+                LCD.SetFontColor(BLACK);
+                LCD.WriteAt("$", 30, 150);
+                LCD.SetFontColor(GREEN);
+                LCD.WriteAt("MAX", 32, 150);
+            }
+        }
+
+        if (continueButton.Pressed(x, y, 1))
+        {
             break;
         }
     }
+
+    LCD.SetFontScale(1.0);
+    LCD.SetFontColor(WHITE);
+    }   
 }
 void showStats(Character);
 
@@ -600,7 +666,7 @@ void showStats(Character player){
     LCD.WriteAt("Biggest Fish Caught (in): ",0,30);
     LCD.WriteAt(player.getLargestFish(),200,30);
     LCD.WriteAt("Number of Fish Caught: ",0,40);
-    LCD.WriteAt(player.getNumFishCaught(),200,40);
+    LCD.WriteAt(player.getFishCaught(),200,40);
     LCD.SetFontScale(1);
 }
 
@@ -631,11 +697,128 @@ void lakeScene(){
 
 
 }
-void qteFun(Fish,Character);
-void qteFun(Fish fish,Character player){
+
+/**
+ * Updates the remaining time in the day based on when the day will end, rounding up.
+ */
+void updateDayClock(Character& player, double dayDeadLine) {
+    int remaining = ceil(dayDeadLine - TimeNow());
+
+    if (remaining < 0) {
+        remaining = 0;
+    }
+    player.setTimeLeft(remaining - player.getTimeLeft());
+
+}
+/**
+ * Displays the qte game which allows the player to catch or not catch a particular fish if they succeed in the game.
+ * dayDeadline = time when the day ends
+ * Returns: true if the player catches the fish, false otherwise
+ */
+bool qteFun(Fish& fish, Character& player, double dayDeadline){
     LCD.SetFontColor(WHITE);
     LCD.FillRectangle(5,225,310,10);
+
+    // Return false if the day has already ended 
+    if (TimeNow() >= dayDeadline)
+    {
+        return false;
+    }
+
+
+    /**
+     * Each species of fish is placed into four difficulty levels, or "tiers" for the qte
+     * Rarer fish have shorter ranges and faster speeds
+     * Tier 1: Bluegill, Perch - speed 200, width 70
+     * Tier 2: Crappie, Catfish - speed 260, width 55
+     * Tier 3: Bass, Walleye - speed 330, width 30
+     * Tier 4: Muskie - speed 400, width 28
+     */
+    int speeds[4] = {200, 260, 330, 400}; // in pixels/s
+    int widths[4] = {70, 55, 40, 28};
+
+    // Determine width of the safe zone based on the fish type and hook level
+    int qteIndex = fish.getQTETier() - 1;
+    int speed = speeds[qteIndex];
+    int width = widths[qteIndex] + (8 * player.getHookLevel());
     
+    int barX = 6;
+    int barY = 226;
+    int barWidth = 308;
+    int barHeight = 8; 
+
+    int barRight = barX + barWidth - 1;
+
+    int targetX = barX + Random.RandInt() % (barWidth - width + 1);
+    float markerX = barX;
+    int direction = 1;
+
+    int x,y;
+
+    bool wasPressed = LCD.Touch(&x, &y);
+
+    // Get start time for qte
+    double startTime = TimeNow();
+    double previousTime = TimeNow();
+
+    // Display qte bar for 10s then close
+    while (TimeNow() - startTime < 10.0 && TimeNow() < dayDeadline) {
+        double currentTime = TimeNow();
+        double elapsed = currentTime - previousTime;
+        previousTime = currentTime;
+
+        // Set position of cursor, oscillating back and forth between the edges of the screen
+        markerX += direction * speed * elapsed;
+        if (markerX >= barRight)
+        {
+            markerX = barRight;
+            direction = -1;
+        }
+        else if (markerX <= barX)
+        {
+            markerX = barX;
+            direction = 1;
+        }
+
+        // Erase the previous cursor by redrawing the qte bar 
+        LCD.SetFontColor(RED);
+        LCD.FillRectangle(barX, barY, barWidth, barHeight);
+
+        // Draw the safe zone
+        LCD.SetFontColor(GREEN);
+        LCD.FillRectangle(targetX, barY, width, barHeight);
+
+        int markerPixel = floor(markerX);
+
+        LCD.SetFontColor(WHITE);
+        LCD.DrawVerticalLine(
+            markerPixel,
+            barY,
+            barY + barHeight - 1
+        );
+
+        // Touch also updates the simulator display.
+        updateDayClock(player, dayDeadline);
+        player.showTimeLeft();
+
+        bool pressed = LCD.Touch(&x, &y);
+
+        if (TimeNow() >= dayDeadline)
+        {
+            return false;
+        }
+
+        bool newPress = pressed && !wasPressed;
+        wasPressed = pressed;
+
+        if (newPress)
+        {
+            return markerPixel >= targetX
+                && markerPixel < targetX + width;
+        }
+    }
+    return false;
+
 
 }
 
@@ -645,8 +828,7 @@ void mainMenu(Character player){
     int x,y,notx,noty;
     int returnx,returny;
     //Creates icon array that make up the main menu of the game.
-    FEHImage background;
-    background.Open("mainBackground.png");
+    static FEHImage background("mainBackground.png");
     FEHIcon::Icon menu[4];
     FEHIcon::Icon returnmenu[1];
     char menulabels[4][20]={"START","STATS","INSTRUCTIONS","CREDITS"};
@@ -662,16 +844,9 @@ void mainMenu(Character player){
         while(1){  
             while(!LCD.Touch(&notx,&noty)){};  
             while(LCD.Touch(&x,&y)){};  
-            if(menu[0].Pressed(x,y,0)){
-                LCD.SetBackgroundColor(BLACK);
-                LCD.Clear();
-                LCD.WriteRC("Play game Here",0,0);
-                FEHIcon::DrawIconArray(returnmenu,1,1,180,0,230,0,returnbutton,BLUE,GREEN);
-                while(!LCD.Touch(&notx,&noty)){};  
-                while(LCD.Touch(&x,&y)){}; 
-                if(returnmenu[0].Pressed(x,y,0)){
-                    break;
-                }
+            if(menu[0].Pressed(x,y,1)){
+                // Go back to main if user decides to start the game.
+                return;
             }else if(menu[1].Pressed(x,y,0)){
                 LCD.SetBackgroundColor(BLACK);
                 LCD.Clear();
@@ -738,28 +913,28 @@ void speciesInfo(Fish fish){
     if(strcmp(species,"Bluegill")==0){
         //53 Max characters
         //Prolly do 50
-    LCD.SetFontColor(BLACK);
-    LCD.FillRectangle(0,50,320,125);
-    LCD.SetFontColor(WHITE);
-    information.SetProperties("",0,50,320,125,GREEN,WHITE);
-    LCD.WriteAt("You Caught a Bluegill!",70,65);
-    LCD.WriteAt("Bluegill are one of the most common fish in Ohio",5,75);
-    LCD.WriteAt("and live in almost every lake, pond, and stream in",5,85);
-    LCD.WriteAt("the state. In Lake Erie, they stick to shallow,",5,95);
-    LCD.WriteAt("weedy bays, harbors, and marshes near shore. Males",5,105);
-    LCD.WriteAt("build round nests in groups and guard the eggs",5,115);
-    LCD.WriteAt("until they hatch.",5,125);
-    closeButton.SetProperties("X",0,50,15,15,RED,RED);
-    information.Draw();
-    closeButton.Draw();
-    LCD.SetFontScale(1);
-    while(!LCD.Touch(&notx,&noty)){};  
-    while(LCD.Touch(&x,&y)){}; 
-    if(closeButton.Pressed(x,y,1)){
-        lakeScene();
-    }
+        LCD.SetFontColor(BLACK);
+        LCD.FillRectangle(0,50,320,125);
+        LCD.SetFontColor(WHITE);
+        information.SetProperties("",0,50,320,125,GREEN,WHITE);
+        LCD.WriteAt("You Caught a Bluegill!",70,65);
+        LCD.WriteAt("Bluegill are one of the most common fish in Ohio",5,75);
+        LCD.WriteAt("and live in almost every lake, pond, and stream in",5,85);
+        LCD.WriteAt("the state. In Lake Erie, they stick to shallow,",5,95);
+        LCD.WriteAt("weedy bays, harbors, and marshes near shore. Males",5,105);
+        LCD.WriteAt("build round nests in groups and guard the eggs",5,115);
+        LCD.WriteAt("until they hatch.",5,125);
+        closeButton.SetProperties("X",0,50,15,15,RED,RED);
+        information.Draw();
+        closeButton.Draw();
+        LCD.SetFontScale(1);
+        while(!LCD.Touch(&notx,&noty)){};  
+        while(LCD.Touch(&x,&y)){}; 
+        if(closeButton.Pressed(x,y,1)){
+            lakeScene();
+        }
 
-    }else if(strcmp(species,"Yellow Perch")==0){
+    } else if(strcmp(species,"Yellow Perch")==0) {
         LCD.SetFontColor(BLACK);
         LCD.FillRectangle(0,50,320,125);
         LCD.SetFontColor(WHITE);
@@ -877,7 +1052,7 @@ void speciesInfo(Fish fish){
         LCD.WriteAt("there today. They are the largest member of the",5,85);
         LCD.WriteAt("pike family and can grow over four feet long.",5,95);
         LCD.WriteAt("Anglers call them the fish of 10,000 casts because",5,105);
-        LCD.WriteAt("they are so hard to catch.",5,15);
+        LCD.WriteAt("they are so hard to catch.",5,115);
         closeButton.SetProperties("X",0,50,15,15,RED,RED);
         information.Draw();
         closeButton.Draw();
@@ -914,38 +1089,163 @@ void castLine(int endx, int endy){
 
 }
 
-void fishingLoop(Character);
+void fishingLoop(Character& player);
 
-void fishingLoop(Character player){
-    bool cast=false;
+/**
+ * Runs an entire day of fishing (cast the line, catch the fish, and sell it) until timer runs out
+ */
+void fishingLoop(Character& player){
+    double dayDeadline = TimeNow() + player.getTimeLeft();
+
+    int x,y;
+    bool wasPressed = LCD.Touch(&x,&y);
+
+    // Set up the screen, including lake, boat, timer, and money stats
     lakeScene();
-    while(player.getTimeLeft()>0){   
-        int x,y;
-
-        showMoney(player);
+    showMoney(player);
+    showQuota(player);
+    player.showTimeLeft();
+    
+    while (TimeNow() < dayDeadline) {
+        updateDayClock(player, dayDeadline);
         player.showTimeLeft();
-        showQuota(player);
-        player.setTimeLeft(-1);
-        int t=time(NULL);
-        while((time(NULL)-t)<1){
-            if(LCD.Touch(&x,&y)){
-                castLine(x,y);
-                cast=true;
-            }
+
+        bool pressed = LCD.Touch(&x, &y);
+        bool newPress = pressed && !wasPressed;
+        wasPressed = pressed;
+
+        // Allow player to cast into the water, skipping to the next iteration of the loop if player did not press or its 
+        // outside of the dimensions
+        if (!newPress || x < 0 || x > 319 || y < 131 || y > 239) {
+            continue;
         }
+        castLine(x,y);
+
+        if (TimeNow() >= dayDeadline) {
+            break;
+        }
+
+        // Wait 1 second after casting before getting a bite
+        double biteTime = TimeNow() + 1.0;
+        while (TimeNow() < biteTime && TimeNow() < dayDeadline)
+        {
+            updateDayClock(player, dayDeadline);
+            player.showTimeLeft();
+            LCD.Update();
+        }
+        if(TimeNow() >= dayDeadline) break;
+
+        // Generate a fish and determine if caught
+        Fish fish = genRandFish(player);
+        bool caught = qteFun(fish, player, dayDeadline);
+
+        if (caught) {
+            // If the fish is caught, update stats and display fish information to player, while pausing the timer 
+            player.recordFishCaught(fish.getLength());
+            double pauseStart = TimeNow();
+
+            while (LCD.Touch(&x, &y)) {}
+            speciesInfo(fish);
+
+            // Determine if the fish is safe to keep, displaying safe fishing practices if not
+            bool canKeep = safeFishing(fish);
+            
+            // Update day timer with time spent reading
+            dayDeadline += TimeNow() - pauseStart;
+
+            // If the fish is safe to keep, update stats
+            if (canKeep) {
+                int price = calculateMoney(fish);
+                player.recordFishSale(price);
+            }
+        } else {
+            // If the fish was not caught, notify the player the fish escaped.
+
+            if (TimeNow() >= dayDeadline) {
+                break;
+            }
+
+            // Display failure message for half a second 
+            LCD.SetFontScale(0.5);
+            LCD.SetFontColor(WHITE);
+            LCD.WriteAt("The fish escaped!", 105, 150);
+            double msgTime = TimeNow() + 0.5;
+
+            while (TimeNow() < msgTime && TimeNow() < dayDeadline) {
+                updateDayClock(player, dayDeadline);
+                player.showTimeLeft();
+                LCD.Update();
+            }
+            
+        }
+
+        // Reset screen for player after a full fish catch event
+        lakeScene();
+        showMoney(player);
+        showQuota(player);
+
+        updateDayClock(player, dayDeadline);
+        player.showTimeLeft();
+
+        wasPressed = LCD.Touch(&x, &y);
     }
 
-
+    updateDayClock(player, dayDeadline);
+    player.showTimeLeft();
+    LCD.Update();
 }
 
 
 int main() {
     Character player;
-    mainMenu(player);
 
+    while (true) {
 
-  
-    
-  
+        // Display main menu until user decides to start the game
+        mainMenu(player);
 
+        player = Character();
+        // Run for 7 days
+        for (int i = 1; i <= 7; i++) {
+            player.increaseDayAndQuota();
+            player.resetDailyEarnings();
+
+            fishingLoop(player);
+
+            LCD.SetBackgroundColor(BLACK);
+            LCD.Clear();
+            LCD.SetFontScale(1.0);
+            LCD.SetFontColor(WHITE);
+
+            if (player.getDailyEarnings() < player.getQuota()) {
+                LCD.WriteAt("Uh oh! Didnt meet quota.", 80, 40);
+                LCD.WriteAt("You lose!!!", 100, 70);
+                break;
+            }
+
+            // Subtract quota from total money
+            player.setMoney(-player.getQuota());
+            
+            if (i ==7) {
+                LCD.WriteAt("All 7 days complete!", 30, 40);
+                LCD.WriteAt("You win!", 110, 70);
+                break;
+            }
+            showStore(player);
+        }
+
+        LCD.SetFontScale(0.5);
+        LCD.SetFontColor(WHITE);
+        LCD.WriteAt("Tap to return to the menu", 80, 140);
+
+        int x, y;
+
+        // Release any previous touch
+        while (LCD.Touch(&x, &y)) {}
+        while (!LCD.Touch(&x, &y)) {}
+        while (LCD.Touch(&x, &y)) {}
+
+        // Now goes back to main menu.
+    }
+    return 0;
 }
