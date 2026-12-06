@@ -108,6 +108,9 @@ class Character{
     void recordFishCaught(float);
     void showTimeLeft();
     int getQuota();
+    int getTotalMoneyCollected();
+    float getLargestFish();
+    int getNumFishCaught();
 
     private:
     int currentMoney;
@@ -138,6 +141,21 @@ Character::Character(){
     timeLeft=60;
     dailyEarnings = 0;
 }
+
+int Character::getNumFishCaught(){
+    return numFishCaught;
+}
+
+float Character::getLargestFish(){
+    return largestFish;
+}
+
+int Character::getTotalMoneyCollected(){
+    return totalMoneyCollected;
+
+}
+
+
 int Character::getQuota(){
     return quota;
 }
@@ -572,6 +590,19 @@ void showStore(Character player){
         }
     }
 }
+void showStats(Character);
+
+void showStats(Character player){
+    LCD.WriteAt("Stats:",0,0);
+    LCD.SetFontScale(0.5);
+    LCD.WriteAt("Total Money Collected ($): ",0,20);
+    LCD.WriteAt(player.getTotalMoneyCollected(),200,20);
+    LCD.WriteAt("Biggest Fish Caught (in): ",0,30);
+    LCD.WriteAt(player.getLargestFish(),200,30);
+    LCD.WriteAt("Number of Fish Caught: ",0,40);
+    LCD.WriteAt(player.getNumFishCaught(),200,40);
+    LCD.SetFontScale(1);
+}
 
 
 void lakeScene();
@@ -604,14 +635,13 @@ void qteFun(Fish,Character);
 void qteFun(Fish fish,Character player){
     LCD.SetFontColor(WHITE);
     LCD.FillRectangle(5,225,310,10);
-    Sleep(3.0);
     
 
 }
 
-void mainMenu();
+void mainMenu(Character);
 
-void mainMenu(){
+void mainMenu(Character player){
     int x,y,notx,noty;
     int returnx,returny;
     //Creates icon array that make up the main menu of the game.
@@ -645,9 +675,7 @@ void mainMenu(){
             }else if(menu[1].Pressed(x,y,0)){
                 LCD.SetBackgroundColor(BLACK);
                 LCD.Clear();
-                LCD.WriteRC("Number of Fish caught: xx",0,0);
-                LCD.WriteRC("Total Money gathered: xx",1,0);
-                LCD.WriteRC("Biggest Fish Caugth: xx",2,0);
+                showStats(player);
                 FEHIcon::DrawIconArray(returnmenu,1,1,0,300,230,0,returnbutton,BLUE,GREEN);
                 FEHIcon::DrawIconArray(returnmenu,1,1,180,0,230,0,returnbutton,BLUE,GREEN);
                 while(!LCD.Touch(&notx,&noty)){};  
@@ -913,9 +941,7 @@ void fishingLoop(Character player){
 
 int main() {
     Character player;
-    player.increaseDayAndQuota();
-    fishingLoop(player);
-
+    mainMenu(player);
 
 
   
