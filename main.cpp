@@ -6,6 +6,7 @@
 #include <cstring>
 #include "FEHRandom.h"
 #include <time.h>
+
 /*Screen goes from 0-319 in x*/
 /*Screen goes from 0-239 in y*/
 
@@ -75,12 +76,10 @@ Bass & Walleye: 330 px/s, 40px
 Muskie: 400 px/s, 28px
 EACH HOOK UPGRADE ADDS 8 PIXELS TO THE GREEN ZONE
 GREEN ZONE WILL BE IN RANDOM PLACE ON THE QTE BAR
-
-
-
 */
 
-
+// Represents how long a day lasts in the game, in seconds
+#define DAY_LENGTH 40
 // ------------------------------------ Character Class -----------------------------------------------------------
 /**
  * Class to store and update the player's statistics throughout the week.
@@ -108,6 +107,7 @@ class Character{
     int getFishCaught();
     int getTotalMoneyCollected();
     float getLargestFish();
+    int getDay();
 
     private:
     int currentMoney;
@@ -125,6 +125,7 @@ class Character{
 /**
  * Constructor for the Character class. 
  * Initialize all  variables to 0.
+ * Except timeLeft which represents length of a day
  */
 Character::Character(){
     currentMoney=0;
@@ -135,32 +136,42 @@ Character::Character(){
     quota=0;
     hookLevel=0;
     baitLevel=0;
-    timeLeft=60;
+    timeLeft = DAY_LENGTH;
     dailyEarnings = 0;
 }
-
-int Character::getFishCaught(){
-    return numFishCaught;
-}
+/*
+*Returns total amount of money player collected for stats page.
+*/
 
 int Character::getTotalMoneyCollected(){
     return totalMoneyCollected;
 
 }
-
+/*
+*Returns the quota that is need for current day
+*/
 
 int Character::getQuota(){
     return quota;
 }
 
+/**
+ * Returns the amount of time the player has left before the day is complete. 
+ */
 int Character::getTimeLeft(){
     return timeLeft;
 }
 
+/**
+ * Increases timeLeft by x.
+ */
 void Character::setTimeLeft(int x){
     timeLeft+=x;
 }
 
+/**
+ * Displays the amount of time left onto the main screen.
+ */
 void Character::showTimeLeft(){
     LCD.SetFontColor(LCD.ScaleColor(BLUE,1.2));        
     LCD.FillRectangle(150,0,15,10);
@@ -233,9 +244,9 @@ void Character::setFishCaught(){
  */
 void Character::increaseDayAndQuota(){
     day++;
-    int quotas[7] = {90, 110, 130, 150, 170,190,210};
+    int quotas[7] = {90, 110, 130, 180, 240,300,370};
     quota = quotas[day-1];
-    timeLeft=60;
+    timeLeft=DAY_LENGTH;
 }
 
 /**
@@ -277,20 +288,36 @@ void Character::recordFishCaught(float length) {
     }
 }
 
+/**
+ * Returns the total number of fish the player has caught throughout the game.
+ */
+int Character::getFishCaught() {
+    return numFishCaught;
+}
 
 /**
- * 
+ * Returns the total amount of money the player has earned, disregarding spending.
  */
 
 /**
- * 
+ * Returns the length of the largest fish the player has caught.
  */
 float Character::getLargestFish() {
     return largestFish;
 }
-// ------------------------------------ Fish Class -----------------------------------------------------------
+
 /**
- * Class to represent each fish and corresponding statistics that the player catches
+ * Returns the day number.
+ */
+int Character::getDay() {
+    return day;
+}
+
+// ------------------------------------ Fish Class -----------------------------------------------------------
+
+/**
+ * Class to represent each fish and corresponding statistics that the player catches.
+ * Author: Punyah
  */
 class Fish {
     public: 
@@ -310,7 +337,7 @@ class Fish {
 };
 
 /**
- * Constructor for the fish class. Initializes all properties of the fish based on the inputed values. 
+ * Constructor for the fish class. Initializes all properties of the fish based on the inputed values.
  */
 Fish::Fish(char speciesName[], float fishLength, int basePrice, float keeperLength, int difficultyTier) {
     strcpy(species, speciesName);
@@ -354,19 +381,21 @@ float Fish::getMinLength() {
 int Fish::getQTETier() {
     return qteTier;
 }
+
 // ------------------------------------ Main Screens and Functions ---------------------------------------------
 
 void showMoney(Character);
 
 /**
- * Prints the text on the screen which displays how much money the player currently has
+ * Prints the text on the screen which displays how much money the player currently has.
+ * Author: Vince
  */
 void showMoney(Character player){
     LCD.SetFontScale(0.5);
     LCD.SetFontColor((LCD.ScaleColor(BLUE,1.2f)));
     LCD.FillRectangle(280,0,15,10);
     LCD.SetFontColor(WHITE);
-    LCD.WriteAt("Money: ",225,0);
+    LCD.WriteAt("Wallet: ",225,0);
     LCD.WriteAt(player.getCurrentMoney(),280,0);
     LCD.SetFontScale(1);
 }
@@ -374,7 +403,8 @@ void showMoney(Character player){
 void showQuota(Character);
 
 /**
- * Prints the text on the screen which displays the quota for the day. 
+ * Prints the text on the screen which displays the quota for the day and the day number.
+ * Authors: Vince and Punyah
  */
 void showQuota(Character player){
     LCD.SetFontScale(0.5);
@@ -383,12 +413,17 @@ void showQuota(Character player){
     LCD.SetFontColor(WHITE);
     LCD.WriteAt("Quota: ",0,0);
     LCD.WriteAt(player.getQuota(),40,0);
+
+    LCD.WriteAt("Day:", 80, 0);
+    LCD.WriteAt(player.getDay(), 110, 0);
+    LCD.WriteAt("/7", 116, 0);
     LCD.SetFontScale(1);
 }
 
 /**
  * Generates one fish using the player's bait level to determine probability.
  * Returns a Fish object with a random length, base price, keeper length, and QTE tier.
+ * Author: Punyah
  */
 Fish genRandFish(Character& player) {
     int baitLevel = player.getBaitLevel();
@@ -435,52 +470,63 @@ Fish genRandFish(Character& player) {
 
 /**
  * Method to determine whether the fish caught is of an appropriate length. If not, educate the player on why. 
+ * Returns: true if the fish is safe to keep, false otherwise
  * Information sourced from: 
  * https://myfwc.com/fishing/basics/
  * https://wildlife.ca.gov/Conservation/Marine/MLMA/Master-Plan/measures-to-regulate
+ * Author: Punyah
  */
 bool safeFishing(Fish& fish) {
-    // Fish exactly at the minimum length can be kept.
+    // If the fish is above the minimum length, it can be kept.
     if (fish.getLength() >= fish.getMinLength())
     {
         return true;
     }
 
-    //TODO: Make the safe fishing screen a popup instead of covering the entire screen
-    // If the fish cannot be kept, explain why in an information screen.
-    LCD.SetBackgroundColor(BLACK);
-    LCD.Clear();
-    LCD.SetFontColor(WHITE);
+    FEHIcon::Icon information;
+    FEHIcon::Icon closeButton;
 
-    LCD.SetFontScale(1.0);
-    LCD.WriteAt("Fish released", 70, 15);
+    char popupLabel[] = "";
+    char closeLabel[] = "X";
 
     LCD.SetFontScale(0.5);
 
-    LCD.WriteAt("Species:", 12, 50);
-    LCD.WriteAt(fish.getSpecies(), 110, 50);
+    // If the fish is too small, explain why in a popup screen. 
+    LCD.SetFontColor(BLACK);
+    LCD.FillRectangle(0, 50, 320, 125);
 
-    LCD.WriteAt("Your fish:", 12, 75);
-    LCD.WriteAt(fish.getLength(), 110, 75);
-    LCD.WriteAt("inches", 180, 75);
+    information.SetProperties(
+        popupLabel, 0, 50, 320, 125, GREEN, WHITE
+    );
+    information.Draw();
+    LCD.SetFontColor(WHITE);
+    LCD.WriteAt("Fish released", 120, 65);
 
-    LCD.WriteAt("Valid size:", 12, 100);
-    LCD.WriteAt(fish.getMinLength(), 125, 100);
-    LCD.WriteAt("inches", 195, 100);
+    LCD.WriteAt("Species:", 5, 78);
+    LCD.WriteAt(fish.getSpecies(), 60, 78);
 
-    LCD.WriteAt("Small fish may not have reproduced yet.", 12, 125);
-    LCD.WriteAt("Release them so they can grow and spawn.", 12, 140);
-    LCD.WriteAt("This allows fish time to reproduce before", 12, 155);
-    LCD.WriteAt("harvest. Size limits might vary by area.", 12, 170);
+    LCD.WriteAt("Length:", 5, 90);
+    LCD.WriteAt(fish.getLength(), 55, 90);
+    LCD.WriteAt("in", 100, 90);
 
-    LCD.WriteAt("Tap to continue", 105, 215);
+    LCD.WriteAt("Game min:", 165, 90);
+    LCD.WriteAt(fish.getMinLength(), 225, 90);
+    LCD.WriteAt("in", 270, 90);
+
+    LCD.WriteAt("Small fish may not have reproduced yet.", 5, 104);
+    LCD.WriteAt("Release them so they can grow and spawn.", 5, 114);
+    LCD.WriteAt("This allows fish time to reproduce before", 5, 124);
+    LCD.WriteAt("harvest. Size limits might vary by area.", 5, 134);
+
+    LCD.WriteAt("Tap anywhere to continue", 90, 154);
+
+    closeButton.SetProperties(
+        closeLabel, 0, 50, 15, 15, RED, RED
+    );
+    closeButton.Draw();
 
     int x, y;
-
-    // Release the previous QTE touch before accepting a new tap.
     while (LCD.Touch(&x, &y)) {}
-
-    // Wait for a fresh tap, then its release.
     while (!LCD.Touch(&x, &y)) {}
     while (LCD.Touch(&x, &y)) {}
 
@@ -493,6 +539,7 @@ bool safeFishing(Fish& fish) {
 
 /**
  * Calculates how much money the player earns for the fish caught, based on rarity and proportional to length.
+ * Author: Punyah
  */
 int calculateMoney(Fish& fish) {
     if (fish.getLength() < fish.getMinLength()) {
@@ -508,6 +555,7 @@ void showStore(Character& player);
 
 /**
  * Displays the Store page, allowing the user to upgrade bait and hook levels and decreasing money accordingly.
+ * Author: Vince
  */
 void showStore(Character& player){
 {
@@ -657,7 +705,11 @@ void showStore(Character& player){
     }   
 }
 void showStats(Character);
-
+/*
+* Shows that total monet the player has gotten
+* The biggest fish the player caught
+* and the number of fish the player caught
+*/
 void showStats(Character player){
     LCD.WriteAt("Stats:",0,0);
     LCD.SetFontScale(0.5);
@@ -673,6 +725,10 @@ void showStats(Character player){
 
 void lakeScene();
 
+/**
+ * Displays the main gameplay screen with a lake, boat, player, fishing rod, and statistics. 
+ * Author: Vince
+ */
 void lakeScene(){
     LCD.SetFontColor(LCD.ScaleColor(BLUE,1.2f));
     LCD.FillRectangle(0, 0, 320, 120);
@@ -710,6 +766,7 @@ void updateDayClock(Character& player, double dayDeadLine) {
     player.setTimeLeft(remaining - player.getTimeLeft());
 
 }
+
 /**
  * Displays the qte game which allows the player to catch or not catch a particular fish if they succeed in the game.
  * dayDeadline = time when the day ends
@@ -822,9 +879,12 @@ bool qteFun(Fish& fish, Character& player, double dayDeadline){
 
 }
 
-void mainMenu(Character);
+void mainMenu(Character& player);
 
-void mainMenu(Character player){
+/**
+ * Displays the main menu with 4 options: play, stats, credits, and instructions
+ */
+void mainMenu(Character& player){
     int x,y,notx,noty;
     int returnx,returny;
     //Creates icon array that make up the main menu of the game.
@@ -847,39 +907,84 @@ void mainMenu(Character player){
             if(menu[0].Pressed(x,y,1)){
                 // Go back to main if user decides to start the game.
                 return;
-            }else if(menu[1].Pressed(x,y,0)){
+            }else if(menu[1].Pressed(x,y,0)) {
+                // Statistics button
                 LCD.SetBackgroundColor(BLACK);
                 LCD.Clear();
-                showStats(player);
-                FEHIcon::DrawIconArray(returnmenu,1,1,0,300,230,0,returnbutton,BLUE,GREEN);
-                FEHIcon::DrawIconArray(returnmenu,1,1,180,0,230,0,returnbutton,BLUE,GREEN);
-                while(!LCD.Touch(&notx,&noty)){};  
-                while(LCD.Touch(&x,&y)){}; 
-                if(returnmenu[0].Pressed(x,y,0)){
-                    break;
+                LCD.SetFontColor(WHITE);
+
+                LCD.SetFontScale(1.0);
+                LCD.WriteAt("Game statistics", 70, 15);
+
+                LCD.SetFontScale(0.5);
+                LCD.WriteAt("Current / most recent game", 15, 45);
+
+                LCD.WriteAt("Fish landed:", 15, 75);
+                LCD.WriteAt(player.getFishCaught(), 180, 75);
+
+                LCD.WriteAt("Total earned: $", 15, 95);
+                LCD.WriteAt(player.getTotalMoneyCollected(), 180, 95);
+
+                LCD.WriteAt("Largest fish:", 15, 115);
+                LCD.WriteAt(player.getLargestFish(), 180, 115);
+                LCD.WriteAt("inches", 230, 115);
+
+                LCD.WriteAt("Wallet: $", 15, 135);
+                LCD.WriteAt(player.getCurrentMoney(), 180, 135);
+
+                LCD.SetFontScale(1.0);
+
+                char returnLabel[] = "RETURN";
+                FEHIcon::Icon returnButton;
+
+                returnButton.SetProperties(
+                    returnLabel, 230, 180, 90, 60, BLUE, GREEN
+                );
+                returnButton.Draw();
+                do
+                {
+                    while (!LCD.Touch(&x, &y)) {}
+                    while (LCD.Touch(&x, &y)) {}
                 }
+                while (!returnButton.Pressed(x, y, 1));
+                LCD.SetFontColor(WHITE);
+                break;
 
             }else if(menu[2].Pressed(x,y,0)){
                 /*Instructions button*/
                 LCD.SetBackgroundColor(BLACK);
                 LCD.Clear();
-                LCD.WriteRC("How to fish:",0,0);
+                LCD.WriteRC("How to fish:",0,1);
                 LCD.SetFontScale(0.5);
                 LCD.WriteAt("Click at a point in the water to cast your line.",10,20);
                 LCD.WriteAt("When you get a bite, click on the screen when the",10,40);
                 LCD.WriteAt("white indicator is in the green section.",10,50);
                 LCD.WriteAt("After the day ends, you can buy upgrades to help",10,70);
                 LCD.WriteAt("you catch more fish.",10,80);
-                LCD.WriteAt("Make sure you still have enough money for the",10,100);
-                LCD.WriteAt("days quota or you will fail.",10,110);
-                LCD.SetFontScale(1);
-                FEHIcon::DrawIconArray(returnmenu,1,1,0,300,230,0,returnbutton,BLUE,GREEN);
-                FEHIcon::DrawIconArray(returnmenu,1,1,180,0,230,0,returnbutton,BLUE,GREEN);
-                while(!LCD.Touch(&notx,&noty)){};  
-                while(LCD.Touch(&x,&y)){}; 
-                if(returnmenu[0].Pressed(x,y,0)){
-                    break;
+                LCD.WriteAt("Each day's quota is paid from your wallet.",10,100);
+                LCD.WriteAt("Leftover money carries into the next day.",10,110);
+                LCD.WriteAt("If the fish is too small, you're not allowed", 10, 130);
+                LCD.WriteAt("to keep it!", 10, 140);
+                LCD.WriteAt("Information screens pause the timer.", 10, 160);
+                LCD.WriteAt("Complete 7 days to win the game.", 10, 180);
+                LCD.SetFontScale(1.0);
+
+                char returnLabel[] = "RETURN";
+                FEHIcon::Icon returnButton;
+
+                returnButton.SetProperties(
+                    returnLabel, 230, 180, 90, 60, BLUE, GREEN
+                );
+                returnButton.Draw();
+                do
+                {
+                    while (!LCD.Touch(&x, &y)) {}
+                    while (LCD.Touch(&x, &y)) {}
                 }
+                while (!returnButton.Pressed(x, y, 1));
+                LCD.SetFontColor(WHITE);
+                break;
+
             }else if(menu[3].Pressed(x,y,0)){
                 /*Credits button*/
                 LCD.SetBackgroundColor(BLACK);
@@ -887,14 +992,24 @@ void mainMenu(Character player){
                 LCD.SetFontScale(0.5);
                 LCD.WriteRC("Made by:",0,0);
                 LCD.WriteRC("Punyah Gupta and Vincent Vigliotti",1,0);
+
                 LCD.SetFontScale(1.0);
-                FEHIcon::DrawIconArray(returnmenu,1,1,0,300,230,0,returnbutton,BLUE,GREEN);
-                FEHIcon::DrawIconArray(returnmenu,1,1,180,0,230,0,returnbutton,BLUE,GREEN);
-                while(!LCD.Touch(&notx,&noty)){};  
-                while(LCD.Touch(&x,&y)){}; 
-                if(returnmenu[0].Pressed(x,y,0)){
-                    break;
+
+                char returnLabel[] = "RETURN";
+                FEHIcon::Icon returnButton;
+
+                returnButton.SetProperties(
+                    returnLabel, 230, 180, 90, 60, BLUE, GREEN
+                );
+                returnButton.Draw();
+                do
+                {
+                    while (!LCD.Touch(&x, &y)) {}
+                    while (LCD.Touch(&x, &y)) {}
                 }
+                while (!returnButton.Pressed(x, y, 1));
+                LCD.SetFontColor(WHITE);
+                break;
             }
         
         }
@@ -903,6 +1018,9 @@ void mainMenu(Character player){
 
 void speciesInfo(Fish fish);
 
+/**
+ * Displays information about each fish species when caught
+ */
 void speciesInfo(Fish fish){
     int x,y,notx,noty;
     char species[20];
@@ -1064,10 +1182,14 @@ void speciesInfo(Fish fish){
     }
     }
 }
-//The x and y are inputs of where the user will click.
-//Where they click is where the bobber will go.
+
+
 void castLine(int,int);
 
+/**
+ * Draws a line into the water to the location the player clicks (x, y) representing a line cast.
+ * Author: Vince
+ */
 void castLine(int endx, int endy){
     LCD.SetFontColor(BLACK);
     int startx=200,starty=85;
@@ -1093,6 +1215,7 @@ void fishingLoop(Character& player);
 
 /**
  * Runs an entire day of fishing (cast the line, catch the fish, and sell it) until timer runs out
+ * Authors: Vince and Punyah
  */
 void fishingLoop(Character& player){
     double dayDeadline = TimeNow() + player.getTimeLeft();
@@ -1196,6 +1319,10 @@ void fishingLoop(Character& player){
 }
 
 
+/**
+ * The main method. Displays the main menu, then runs the game for a duration of 7 days, exiting if the player loses.
+ * Authors: Vince and Punyah 
+ */
 int main() {
     Character player;
 
@@ -1217,8 +1344,8 @@ int main() {
             LCD.SetFontScale(1.0);
             LCD.SetFontColor(WHITE);
 
-            if (player.getDailyEarnings() < player.getQuota()) {
-                LCD.WriteAt("Uh oh! Didnt meet quota.", 80, 40);
+            if (player.getCurrentMoney() < player.getQuota()) {
+                LCD.WriteAt("Quota missed!!", 80, 40);
                 LCD.WriteAt("You lose!!!", 100, 70);
                 break;
             }
