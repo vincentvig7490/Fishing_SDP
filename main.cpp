@@ -88,6 +88,7 @@ GREEN ZONE WILL BE IN RANDOM PLACE ON THE QTE BAR
 #define GAME_TEXT  0xFFF1D0
 #define GAME_GOLD  0xD6AE60
 #define GAME_BOAT  0x815236
+#define GAME_SHORE 0x547A68
 // ------------------------------------ Character Class -----------------------------------------------------------
 /**
  * Class to store and update the player's statistics throughout the week.
@@ -129,7 +130,7 @@ class Character{
 
 /**
  * Constructor for the Character class. 
- * Initialize all  variables to 0.
+ * Initialize all variables to 0.
  * Except timeLeft which represents length of a day
  */
 Character::Character(){
@@ -152,10 +153,10 @@ int Character::getTotalMoneyCollected(){
     return totalMoneyCollected;
 
 }
+
 /*
 *Returns the quota that is need for current day
 */
-
 int Character::getQuota(){
     return quota;
 }
@@ -565,10 +566,14 @@ void showStore(Character& player){
 
     FEHIcon::Icon hook;
     hook.SetProperties(hookLabel, 0, 50, 80, 40, GAME_GOLD, GAME_TEXT);
+    LCD.SetFontColor(GAME_WATER);
+    LCD.FillRectangle(0, 50, 80, 40);
     hook.Draw();
 
     FEHIcon::Icon bait;
     bait.SetProperties(baitLabel, 0, 150, 80, 40, GAME_GOLD, GAME_TEXT);
+    LCD.SetFontColor(GAME_WATER);
+    LCD.FillRectangle(0, 150, 80, 40);
     bait.Draw();
 
     LCD.WriteAt("This upgrade makes it easier to", 90, 50);
@@ -606,6 +611,8 @@ void showStore(Character& player){
     continueButton.SetProperties(
         continueLabel, 270, 200, 50, 30, GAME_GOLD, GAME_TEXT
     );
+    LCD.SetFontColor(GAME_WATER);
+    LCD.FillRectangle(270, 200, 50, 30);
     continueButton.Draw();
 
     // Release any touch left over from the previous screen.
@@ -628,6 +635,8 @@ void showStore(Character& player){
             // Erase the old level and price before upgrading.
             LCD.SetFontColor(GAME_PANEL);
             LCD.WriteAt(player.getHookLevel(), 0, 100);
+
+            LCD.SetFontColor(GAME_WATER);
             LCD.WriteAt(hookPrices[player.getHookLevel()], 37, 50);
 
             player.upgradeHook();
@@ -641,7 +650,7 @@ void showStore(Character& player){
             }
             else
             {
-                LCD.SetFontColor(GAME_PANEL);
+                LCD.SetFontColor(GAME_WATER);
                 LCD.WriteAt("$", 30, 50);
                 LCD.SetFontColor(GAME_GOLD);
                 LCD.WriteAt("MAX", 32, 50);
@@ -658,8 +667,10 @@ void showStore(Character& player){
             LCD.WriteAt(player.getCurrentMoney(), 280, 0);
 
             // Erase the old level and price before upgrading.
-            LCD.SetFontColor(GAME_PANEL);
+            LCD.SetFontColor(GAME_WATER);
             LCD.WriteAt(baitPrices[player.getBaitLevel()], 37, 150);
+
+            LCD.SetFontColor(GAME_PANEL);
             LCD.WriteAt(player.getBaitLevel(), 0, 200);
 
             player.upgradeBait();
@@ -673,7 +684,7 @@ void showStore(Character& player){
             }
             else
             {
-                LCD.SetFontColor(GAME_PANEL);
+                LCD.SetFontColor(GAME_WATER);
                 LCD.WriteAt("$", 30, 150);
                 LCD.SetFontColor(GAME_GOLD);
                 LCD.WriteAt("MAX", 32, 150);
@@ -705,11 +716,41 @@ void lakeScene(){
     LCD.SetFontColor(GAME_WATER);
     LCD.FillRectangle(0, 120, 320, 120);
     
+
+    // Clouds
+    LCD.SetFontColor(GAME_TEXT);
+    LCD.FillCircle(45, 45, 9);
+    LCD.FillCircle(57, 40, 12);
+    LCD.FillCircle(71, 45, 9);
+    LCD.FillRectangle(45, 45, 26, 9);
+
+    LCD.FillCircle(125, 30, 7);
+    LCD.FillCircle(135, 26, 9);
+    LCD.FillCircle(147, 30, 7);
+    LCD.FillRectangle(125, 30, 22, 7);
+
+    //Shore
+    LCD.SetFontColor(GAME_SHORE);
+
+    for (int x = 0; x < 320; x++)
+    {
+        int shoreTop = 113 + (int)(3 * sin(x * 0.04));
+        LCD.DrawVerticalLine(x, shoreTop, 119);
+    }
+
+    // Water ripples
+    LCD.SetFontColor(LCD.ScaleColor(GAME_WATER, 1.25f));
+    LCD.DrawHorizontalLine(145, 25, 40);
+    LCD.DrawHorizontalLine(160, 95, 117);
+    LCD.DrawHorizontalLine(143, 150, 163);
+    LCD.DrawHorizontalLine(155, 270, 290);
+    LCD.DrawHorizontalLine(190, 40, 65);
+    LCD.DrawHorizontalLine(200, 180, 198);
+    LCD.DrawHorizontalLine(210, 280, 293);
+
     // Fisherman
-    LCD.SetFontColor(LCD.ScaleColor(YELLOW,0.8f));
-    LCD.DrawRectangle(220,85,20,25);
-    LCD.FillRectangle(220,85,20,25);
-    LCD.SetFontColor(LCD.ScaleColor(YELLOW,0.3f));
+    static FEHImage fisherman("fisherman.png");
+    fisherman.Draw(210, 85);
 
    //This creates the trapezoid that is the boat
     LCD.SetFontColor(GAME_BOAT);
@@ -727,6 +768,7 @@ void lakeScene(){
 
 /**
  * Updates the remaining time in the day based on when the day will end, rounding up.
+ * Author: Punyah
  */
 void updateDayClock(Character& player, double dayDeadLine) {
     int remaining = ceil(dayDeadLine - TimeNow());
@@ -742,6 +784,7 @@ void updateDayClock(Character& player, double dayDeadLine) {
  * Displays the qte game which allows the player to catch or not catch a particular fish if they succeed in the game.
  * dayDeadline = time when the day ends
  * Returns: true if the player catches the fish, false otherwise
+ * Author: Punyah
  */
 bool qteFun(Fish& fish, Character& player, double dayDeadline){
     LCD.SetFontColor(WHITE);
@@ -752,7 +795,6 @@ bool qteFun(Fish& fish, Character& player, double dayDeadline){
     {
         return false;
     }
-
 
     /**
      * Each species of fish is placed into four difficulty levels, or "tiers" for the qte
@@ -867,10 +909,25 @@ void mainMenu(Character& player){
         LCD.SetBackgroundColor(BLACK);
         LCD.Clear();
         background.Draw(0,0);
+
+        // Title
+        LCD.SetFontColor(GAME_PANEL);
+        LCD.FillRectangle(20, 28, 280, 45);
+
+        LCD.SetFontColor(GAME_GOLD);
+        LCD.DrawRectangle(20, 28, 280, 45);
+
         LCD.SetFontScale(1.5);
-        LCD.WriteAt("7 Days At Erie",30,40);
+        LCD.SetFontColor(GAME_TEXT);
+        LCD.WriteAt("7 Days At Erie", 30, 40);
+
         LCD.SetFontScale(1.0);
-        FEHIcon::DrawIconArray(menu, 2, 2, 120, 30, 5, 5, menulabels, GAME_TEXT, GAME_TEXT);
+        LCD.SetFontColor(GAME_WATER);
+        LCD.FillRectangle(5, 120, 155, 45);    // Start
+        LCD.FillRectangle(160, 120, 155, 45);  // Stats
+        LCD.FillRectangle(5, 165, 155, 45);    // Instructions
+        LCD.FillRectangle(160, 165, 155, 45);  // Credits
+        FEHIcon::DrawIconArray(menu, 2, 2, 120, 30, 5, 5, menulabels, GAME_GOLD, GAME_TEXT);
         while(1){  
             while(!LCD.Touch(&notx,&noty)){};  
             while(LCD.Touch(&x,&y)){};  
@@ -910,6 +967,8 @@ void mainMenu(Character& player){
                 returnButton.SetProperties(
                     returnLabel, 230, 180, 90, 60, GAME_GOLD, GAME_TEXT
                 );
+                LCD.SetFontColor(GAME_WATER);
+                LCD.FillRectangle(230, 180, 90, 60);
                 returnButton.Draw();
                 do
                 {
@@ -946,6 +1005,8 @@ void mainMenu(Character& player){
                 returnButton.SetProperties(
                     returnLabel, 230, 180, 90, 60, GAME_GOLD, GAME_TEXT
                 );
+                LCD.SetFontColor(GAME_WATER);
+                LCD.FillRectangle(230, 180, 90, 60);
                 returnButton.Draw();
                 do
                 {
@@ -973,6 +1034,8 @@ void mainMenu(Character& player){
                 returnButton.SetProperties(
                     returnLabel, 230, 180, 90, 60, GAME_GOLD, GAME_TEXT
                 );
+                LCD.SetFontColor(GAME_WATER);
+                LCD.FillRectangle(230, 180, 90, 60);
                 returnButton.Draw();
                 do
                 {
@@ -992,6 +1055,7 @@ void speciesInfo(Fish fish);
 
 /**
  * Displays information about each fish species when caught
+ * Author: Vince
  */
 void speciesInfo(Fish fish){
     int x,y,notx,noty;
