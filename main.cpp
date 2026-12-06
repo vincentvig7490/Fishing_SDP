@@ -80,6 +80,14 @@ GREEN ZONE WILL BE IN RANDOM PLACE ON THE QTE BAR
 
 // Represents how long a day lasts in the game, in seconds
 #define DAY_LENGTH 40
+
+// Color pallete
+#define GAME_SKY   0x8FC9D9
+#define GAME_WATER 0x276878
+#define GAME_PANEL 0x173746
+#define GAME_TEXT  0xFFF1D0
+#define GAME_GOLD  0xD6AE60
+#define GAME_BOAT  0x815236
 // ------------------------------------ Character Class -----------------------------------------------------------
 /**
  * Class to store and update the player's statistics throughout the week.
@@ -88,7 +96,6 @@ class Character{
     public:
     Character();
     void setMoney(int x);
-    void setFishCaught();
     void increaseDayAndQuota();
     void upgradeHook();
     void upgradeBait();
@@ -96,8 +103,6 @@ class Character{
     int getBaitLevel();
     int getCurrentMoney();
     int getTimeLeft();
-    int getDailyEarnings();
-    void addDailyEarnings(int);
     void resetDailyEarnings();
     void setTimeLeft(int);
     void recordFishSale(int);
@@ -173,12 +178,12 @@ void Character::setTimeLeft(int x){
  * Displays the amount of time left onto the main screen.
  */
 void Character::showTimeLeft(){
-    LCD.SetFontColor(LCD.ScaleColor(BLUE,1.2));        
+    LCD.SetFontColor(GAME_SKY);        
     LCD.FillRectangle(150,0,15,10);
     LCD.SetFontScale(0.5);
-    LCD.SetFontColor(WHITE);
+    LCD.SetFontColor(GAME_PANEL);
     LCD.WriteAt(timeLeft,150,0);
-    LCD.SetFontColor(1);
+    LCD.SetFontColor(GAME_PANEL);
 }
 
 /**
@@ -214,29 +219,10 @@ void Character::setMoney(int x){
 }
 
 /**
- * Returns the total amount of money the player has earned for the duration of the day. 
- */
-int Character::getDailyEarnings() {
-    return dailyEarnings;
-}
-
-/**
- * Increases the day's earnings by x
- */
-void Character::addDailyEarnings(int x) {
-    dailyEarnings += x;
-}
-/**
  * Resets the dailyEarnings to 0
  */
 void Character::resetDailyEarnings() {
     dailyEarnings = 0;
-}
-/**
- * Increments the fish caught statistic.
- */
-void Character::setFishCaught(){
-    numFishCaught++;
 }
 
 /**
@@ -392,9 +378,9 @@ void showMoney(Character);
  */
 void showMoney(Character player){
     LCD.SetFontScale(0.5);
-    LCD.SetFontColor((LCD.ScaleColor(BLUE,1.2f)));
+    LCD.SetFontColor(GAME_SKY);
     LCD.FillRectangle(280,0,15,10);
-    LCD.SetFontColor(WHITE);
+    LCD.SetFontColor(GAME_PANEL);
     LCD.WriteAt("Wallet: ",225,0);
     LCD.WriteAt(player.getCurrentMoney(),280,0);
     LCD.SetFontScale(1);
@@ -408,9 +394,9 @@ void showQuota(Character);
  */
 void showQuota(Character player){
     LCD.SetFontScale(0.5);
-    LCD.SetFontColor((LCD.ScaleColor(BLUE,1.2f)));
+    LCD.SetFontColor(GAME_SKY);
     LCD.FillRectangle(40,0,15,10);
-    LCD.SetFontColor(WHITE);
+    LCD.SetFontColor(GAME_PANEL);
     LCD.WriteAt("Quota: ",0,0);
     LCD.WriteAt(player.getQuota(),40,0);
 
@@ -492,14 +478,14 @@ bool safeFishing(Fish& fish) {
     LCD.SetFontScale(0.5);
 
     // If the fish is too small, explain why in a popup screen. 
-    LCD.SetFontColor(BLACK);
+    LCD.SetFontColor(GAME_PANEL);
     LCD.FillRectangle(0, 50, 320, 125);
 
     information.SetProperties(
-        popupLabel, 0, 50, 320, 125, GREEN, WHITE
+        popupLabel, 0, 50, 320, 125, GAME_GOLD, GAME_TEXT
     );
     information.Draw();
-    LCD.SetFontColor(WHITE);
+    LCD.SetFontColor(GAME_TEXT);
     LCD.WriteAt("Fish released", 120, 65);
 
     LCD.WriteAt("Species:", 5, 78);
@@ -521,7 +507,7 @@ bool safeFishing(Fish& fish) {
     LCD.WriteAt("Tap anywhere to continue", 90, 154);
 
     closeButton.SetProperties(
-        closeLabel, 0, 50, 15, 15, RED, RED
+        closeLabel, 0, 50, 15, 15, GAME_GOLD, GAME_TEXT
     );
     closeButton.Draw();
 
@@ -558,7 +544,7 @@ void showStore(Character& player);
  * Author: Vince
  */
 void showStore(Character& player){
-{
+
     int x, y, notx, noty;
     int hookPrices[] = {45, 75, 120};
     int baitPrices[] = {75, 150, 240};
@@ -567,10 +553,10 @@ void showStore(Character& player){
     char baitLabel[] = "Upgrade Bait";
     char continueLabel[] = "Continue";
 
-    LCD.SetBackgroundColor(BLACK);
+    LCD.SetBackgroundColor(GAME_PANEL);
     LCD.Clear();
     LCD.SetFontScale(1.0);
-    LCD.SetFontColor(WHITE);
+    LCD.SetFontColor(GAME_TEXT);
     LCD.WriteAt("Store:", 0, 0);
 
     LCD.SetFontScale(0.5);
@@ -578,11 +564,11 @@ void showStore(Character& player){
     LCD.WriteAt(player.getCurrentMoney(), 280, 0);
 
     FEHIcon::Icon hook;
-    hook.SetProperties(hookLabel, 0, 50, 80, 40, BLUE, GREEN);
+    hook.SetProperties(hookLabel, 0, 50, 80, 40, GAME_GOLD, GAME_TEXT);
     hook.Draw();
 
     FEHIcon::Icon bait;
-    bait.SetProperties(baitLabel, 0, 150, 80, 40, BLUE, GREEN);
+    bait.SetProperties(baitLabel, 0, 150, 80, 40, GAME_GOLD, GAME_TEXT);
     bait.Draw();
 
     LCD.WriteAt("This upgrade makes it easier to", 90, 50);
@@ -618,7 +604,7 @@ void showStore(Character& player){
 
     FEHIcon::Icon continueButton;
     continueButton.SetProperties(
-        continueLabel, 270, 200, 50, 30, BLUE, GREEN
+        continueLabel, 270, 200, 50, 30, GAME_GOLD, GAME_TEXT
     );
     continueButton.Draw();
 
@@ -633,20 +619,20 @@ void showStore(Character& player){
         if (hook.Pressed(x, y, 1) && player.getHookLevel() < 3 && player.getCurrentMoney() >= hookPrices[player.getHookLevel()])
         {
             // Decrease money based on the current upgrade price.
-            LCD.SetFontColor(BLACK);
+            LCD.SetFontColor(GAME_PANEL);
             LCD.WriteAt(player.getCurrentMoney(), 280, 0);
             player.setMoney(-hookPrices[player.getHookLevel()]);
-            LCD.SetFontColor(WHITE);
+            LCD.SetFontColor(GAME_TEXT);
             LCD.WriteAt(player.getCurrentMoney(), 280, 0);
 
             // Erase the old level and price before upgrading.
-            LCD.SetFontColor(BLACK);
+            LCD.SetFontColor(GAME_PANEL);
             LCD.WriteAt(player.getHookLevel(), 0, 100);
             LCD.WriteAt(hookPrices[player.getHookLevel()], 37, 50);
 
             player.upgradeHook();
 
-            LCD.SetFontColor(GREEN);
+            LCD.SetFontColor(GAME_GOLD);
             LCD.WriteAt(player.getHookLevel(), 0, 100);
 
             if (player.getHookLevel() < 3)
@@ -655,9 +641,9 @@ void showStore(Character& player){
             }
             else
             {
-                LCD.SetFontColor(BLACK);
+                LCD.SetFontColor(GAME_PANEL);
                 LCD.WriteAt("$", 30, 50);
-                LCD.SetFontColor(GREEN);
+                LCD.SetFontColor(GAME_GOLD);
                 LCD.WriteAt("MAX", 32, 50);
             }
         }
@@ -665,20 +651,20 @@ void showStore(Character& player){
         if (bait.Pressed(x, y, 1) && player.getBaitLevel() < 3 && player.getCurrentMoney() >= baitPrices[player.getBaitLevel()])
         {
             // Decrease money based on the current upgrade price.
-            LCD.SetFontColor(BLACK);
+            LCD.SetFontColor(GAME_PANEL);
             LCD.WriteAt(player.getCurrentMoney(), 280, 0);
             player.setMoney(-baitPrices[player.getBaitLevel()]);
-            LCD.SetFontColor(WHITE);
+            LCD.SetFontColor(GAME_TEXT);
             LCD.WriteAt(player.getCurrentMoney(), 280, 0);
 
             // Erase the old level and price before upgrading.
-            LCD.SetFontColor(BLACK);
+            LCD.SetFontColor(GAME_PANEL);
             LCD.WriteAt(baitPrices[player.getBaitLevel()], 37, 150);
             LCD.WriteAt(player.getBaitLevel(), 0, 200);
 
             player.upgradeBait();
 
-            LCD.SetFontColor(GREEN);
+            LCD.SetFontColor(GAME_GOLD);
             LCD.WriteAt(player.getBaitLevel(), 0, 200);
 
             if (player.getBaitLevel() < 3)
@@ -687,9 +673,9 @@ void showStore(Character& player){
             }
             else
             {
-                LCD.SetFontColor(BLACK);
+                LCD.SetFontColor(GAME_PANEL);
                 LCD.WriteAt("$", 30, 150);
-                LCD.SetFontColor(GREEN);
+                LCD.SetFontColor(GAME_GOLD);
                 LCD.WriteAt("MAX", 32, 150);
             }
         }
@@ -701,27 +687,8 @@ void showStore(Character& player){
     }
 
     LCD.SetFontScale(1.0);
-    LCD.SetFontColor(WHITE);
-    }   
+    LCD.SetFontColor(GAME_TEXT);
 }
-void showStats(Character);
-/*
-* Shows that total monet the player has gotten
-* The biggest fish the player caught
-* and the number of fish the player caught
-*/
-void showStats(Character player){
-    LCD.WriteAt("Stats:",0,0);
-    LCD.SetFontScale(0.5);
-    LCD.WriteAt("Total Money Collected ($): ",0,20);
-    LCD.WriteAt(player.getTotalMoneyCollected(),200,20);
-    LCD.WriteAt("Biggest Fish Caught (in): ",0,30);
-    LCD.WriteAt(player.getLargestFish(),200,30);
-    LCD.WriteAt("Number of Fish Caught: ",0,40);
-    LCD.WriteAt(player.getFishCaught(),200,40);
-    LCD.SetFontScale(1);
-}
-
 
 void lakeScene();
 
@@ -730,28 +697,32 @@ void lakeScene();
  * Author: Vince
  */
 void lakeScene(){
-    LCD.SetFontColor(LCD.ScaleColor(BLUE,1.2f));
+    // Sky
+    LCD.SetFontColor(GAME_SKY);
     LCD.FillRectangle(0, 0, 320, 120);
-    LCD.SetFontColor(LCD.ScaleColor(BLUE, 0.4f));
+
+    // Water
+    LCD.SetFontColor(GAME_WATER);
     LCD.FillRectangle(0, 120, 320, 120);
     
+    // Fisherman
     LCD.SetFontColor(LCD.ScaleColor(YELLOW,0.8f));
     LCD.DrawRectangle(220,85,20,25);
     LCD.FillRectangle(220,85,20,25);
     LCD.SetFontColor(LCD.ScaleColor(YELLOW,0.3f));
 
    //This creates the trapezoid that is the boat
-    LCD.SetFontColor(LCD.ScaleColor(BROWN,0.3f));
+    LCD.SetFontColor(GAME_BOAT);
     for (int i = 110; i <= 130; i++){
         int left  = 180 + (i - 110) / 2;   
         int right = 280 - (i - 110) / 2; 
         LCD.DrawHorizontalLine(i, left, right);
     }
-    LCD.SetFontColor(BROWN);
+
+    // Fishing rod
+    LCD.SetFontColor(LCD.ScaleColor(GAME_BOAT,0.6f));
     LCD.DrawLine(220,110,200,85);
     LCD.SetFontColor(BLACK);
-
-
 }
 
 /**
@@ -883,16 +854,15 @@ void mainMenu(Character& player);
 
 /**
  * Displays the main menu with 4 options: play, stats, credits, and instructions
+ * Author: Vince
  */
 void mainMenu(Character& player){
     int x,y,notx,noty;
-    int returnx,returny;
+
     //Creates icon array that make up the main menu of the game.
     static FEHImage background("mainBackground.png");
     FEHIcon::Icon menu[4];
-    FEHIcon::Icon returnmenu[1];
     char menulabels[4][20]={"START","STATS","INSTRUCTIONS","CREDITS"};
-    char returnbutton[1][20]={"RETURN"};
     while(1){
         LCD.SetBackgroundColor(BLACK);
         LCD.Clear();
@@ -900,7 +870,7 @@ void mainMenu(Character& player){
         LCD.SetFontScale(1.5);
         LCD.WriteAt("7 Days At Erie",30,40);
         LCD.SetFontScale(1.0);
-        FEHIcon::DrawIconArray(menu, 2, 2, 120, 30, 5, 5, menulabels, BLUE, WHITE);
+        FEHIcon::DrawIconArray(menu, 2, 2, 120, 30, 5, 5, menulabels, GAME_TEXT, GAME_TEXT);
         while(1){  
             while(!LCD.Touch(&notx,&noty)){};  
             while(LCD.Touch(&x,&y)){};  
@@ -909,9 +879,9 @@ void mainMenu(Character& player){
                 return;
             }else if(menu[1].Pressed(x,y,0)) {
                 // Statistics button
-                LCD.SetBackgroundColor(BLACK);
+                LCD.SetBackgroundColor(GAME_PANEL);
                 LCD.Clear();
-                LCD.SetFontColor(WHITE);
+                LCD.SetFontColor(GAME_TEXT);
 
                 LCD.SetFontScale(1.0);
                 LCD.WriteAt("Game statistics", 70, 15);
@@ -938,7 +908,7 @@ void mainMenu(Character& player){
                 FEHIcon::Icon returnButton;
 
                 returnButton.SetProperties(
-                    returnLabel, 230, 180, 90, 60, BLUE, GREEN
+                    returnLabel, 230, 180, 90, 60, GAME_GOLD, GAME_TEXT
                 );
                 returnButton.Draw();
                 do
@@ -947,13 +917,14 @@ void mainMenu(Character& player){
                     while (LCD.Touch(&x, &y)) {}
                 }
                 while (!returnButton.Pressed(x, y, 1));
-                LCD.SetFontColor(WHITE);
+                LCD.SetFontColor(GAME_TEXT);
                 break;
 
             }else if(menu[2].Pressed(x,y,0)){
                 /*Instructions button*/
-                LCD.SetBackgroundColor(BLACK);
+                LCD.SetBackgroundColor(GAME_PANEL);
                 LCD.Clear();
+                LCD.SetFontColor(GAME_TEXT);
                 LCD.WriteRC("How to fish:",0,1);
                 LCD.SetFontScale(0.5);
                 LCD.WriteAt("Click at a point in the water to cast your line.",10,20);
@@ -973,7 +944,7 @@ void mainMenu(Character& player){
                 FEHIcon::Icon returnButton;
 
                 returnButton.SetProperties(
-                    returnLabel, 230, 180, 90, 60, BLUE, GREEN
+                    returnLabel, 230, 180, 90, 60, GAME_GOLD, GAME_TEXT
                 );
                 returnButton.Draw();
                 do
@@ -982,14 +953,15 @@ void mainMenu(Character& player){
                     while (LCD.Touch(&x, &y)) {}
                 }
                 while (!returnButton.Pressed(x, y, 1));
-                LCD.SetFontColor(WHITE);
+                LCD.SetFontColor(GAME_TEXT);
                 break;
 
             }else if(menu[3].Pressed(x,y,0)){
                 /*Credits button*/
-                LCD.SetBackgroundColor(BLACK);
+                LCD.SetBackgroundColor(GAME_PANEL);
                 LCD.Clear();
                 LCD.SetFontScale(0.5);
+                LCD.SetFontColor(GAME_TEXT);
                 LCD.WriteRC("Made by:",0,0);
                 LCD.WriteRC("Punyah Gupta and Vincent Vigliotti",1,0);
 
@@ -999,7 +971,7 @@ void mainMenu(Character& player){
                 FEHIcon::Icon returnButton;
 
                 returnButton.SetProperties(
-                    returnLabel, 230, 180, 90, 60, BLUE, GREEN
+                    returnLabel, 230, 180, 90, 60, GAME_GOLD, GAME_TEXT
                 );
                 returnButton.Draw();
                 do
@@ -1008,7 +980,7 @@ void mainMenu(Character& player){
                     while (LCD.Touch(&x, &y)) {}
                 }
                 while (!returnButton.Pressed(x, y, 1));
-                LCD.SetFontColor(WHITE);
+                LCD.SetFontColor(GAME_TEXT);
                 break;
             }
         
@@ -1031,10 +1003,10 @@ void speciesInfo(Fish fish){
     if(strcmp(species,"Bluegill")==0){
         //53 Max characters
         //Prolly do 50
-        LCD.SetFontColor(BLACK);
+        LCD.SetFontColor(GAME_PANEL);
         LCD.FillRectangle(0,50,320,125);
-        LCD.SetFontColor(WHITE);
-        information.SetProperties("",0,50,320,125,GREEN,WHITE);
+        LCD.SetFontColor(GAME_TEXT);
+        information.SetProperties("",0,50,320,125,GAME_GOLD,GAME_TEXT);
         LCD.WriteAt("You Caught a Bluegill!",70,65);
         LCD.WriteAt("Bluegill are one of the most common fish in Ohio",5,75);
         LCD.WriteAt("and live in almost every lake, pond, and stream in",5,85);
@@ -1042,7 +1014,7 @@ void speciesInfo(Fish fish){
         LCD.WriteAt("weedy bays, harbors, and marshes near shore. Males",5,105);
         LCD.WriteAt("build round nests in groups and guard the eggs",5,115);
         LCD.WriteAt("until they hatch.",5,125);
-        closeButton.SetProperties("X",0,50,15,15,RED,RED);
+        closeButton.SetProperties("X",0,50,15,15,GAME_GOLD,GAME_TEXT);
         information.Draw();
         closeButton.Draw();
         LCD.SetFontScale(1);
@@ -1053,10 +1025,10 @@ void speciesInfo(Fish fish){
         }
 
     } else if(strcmp(species,"Yellow Perch")==0) {
-        LCD.SetFontColor(BLACK);
+        LCD.SetFontColor(GAME_PANEL);
         LCD.FillRectangle(0,50,320,125);
-        LCD.SetFontColor(WHITE);
-        information.SetProperties("",0,50,320,125,GREEN,WHITE);
+        LCD.SetFontColor(GAME_TEXT);
+        information.SetProperties("",0,50,320,125,GAME_GOLD,GAME_TEXT);
         LCD.WriteAt("You Caught a Yellow Perch!",50,65);
         LCD.WriteAt("Yellow perch are one of Lake Erie's most popular",5,75);
         LCD.WriteAt("fish, easy to spot by their yellow sides and dark",5,85);
@@ -1064,7 +1036,7 @@ void speciesInfo(Fish fish){
         LCD.WriteAt("where you catch one, there are usually more",5,105);
         LCD.WriteAt("nearby. Lake Erie perch are famous for fish fries",5,115);
         LCD.WriteAt("along the Ohio shore.",5,125);
-        closeButton.SetProperties("X",0,50,15,15,RED,RED);
+        closeButton.SetProperties("X",0,50,15,15,GAME_GOLD,GAME_TEXT);
         information.Draw();
         closeButton.Draw();
         LCD.SetFontScale(1);
@@ -1075,17 +1047,17 @@ void speciesInfo(Fish fish){
     }
 
     }else if(strcmp(species,"Crappie")==0){
-        LCD.SetFontColor(BLACK);
+        LCD.SetFontColor(GAME_PANEL);
         LCD.FillRectangle(0,50,320,125);
-        LCD.SetFontColor(WHITE);
-        information.SetProperties("",0,50,320,125,GREEN,WHITE);
+        LCD.SetFontColor(GAME_TEXT);
+        information.SetProperties("",0,50,320,125,GAME_GOLD,GAME_TEXT);
         LCD.WriteAt("You caught a Crappie!",70,65);
         LCD.WriteAt("Ohio has two kinds of crappie, black and white,",5,75);
         LCD.WriteAt("and both live in Lake Erie's bays and harbors.",5,85);
         LCD.WriteAt("They gather around underwater cover like fallen",5,95);
         LCD.WriteAt("trees and docks. Crappie are most active at dawn",5,105);
         LCD.WriteAt("and dusk, when they feed on small fish.",5,115);
-        closeButton.SetProperties("X",0,50,15,15,RED,RED);
+        closeButton.SetProperties("X",0,50,15,15,GAME_GOLD,GAME_TEXT);
         information.Draw();
         closeButton.Draw();
         LCD.SetFontScale(1);
@@ -1096,10 +1068,10 @@ void speciesInfo(Fish fish){
     }
 
     }else if(strcmp(species,"Channel Catfish")==0){
-        LCD.SetFontColor(BLACK);
+        LCD.SetFontColor(GAME_PANEL);
         LCD.FillRectangle(0,50,320,125);
-        LCD.SetFontColor(WHITE);
-        information.SetProperties("",0,50,320,125,GREEN,WHITE);
+        LCD.SetFontColor(GAME_TEXT);
+        information.SetProperties("",0,50,320,125,GAME_GOLD,GAME_TEXT);
         LCD.WriteAt("You Caught a Catfish!",60,65);
         LCD.WriteAt("Channel catfish have taste buds all over their",5,75);
         LCD.WriteAt("bodies, which helps them find food in dark, muddy",5,85);
@@ -1107,7 +1079,7 @@ void speciesInfo(Fish fish){
         LCD.WriteAt("by their deeply forked tail. They are common in",5,105);
         LCD.WriteAt("Lake Erie's western basin and the rivers that flow",5,115);
         LCD.WriteAt("into it.",5,125);
-        closeButton.SetProperties("X",0,50,15,15,RED,RED);
+        closeButton.SetProperties("X",0,50,15,15,GAME_GOLD,GAME_TEXT);
         information.Draw();
         closeButton.Draw();
         LCD.SetFontScale(1);
@@ -1118,17 +1090,17 @@ void speciesInfo(Fish fish){
     }
 
     }else if(strcmp(species,"Largemouth Bass")==0){
-        LCD.SetFontColor(BLACK);
+        LCD.SetFontColor(GAME_PANEL);
         LCD.FillRectangle(0,50,320,125);
-        LCD.SetFontColor(WHITE);
-        information.SetProperties("",0,50,320,125,GREEN,WHITE);
+        LCD.SetFontColor(GAME_TEXT);
+        information.SetProperties("",0,50,320,125,GAME_GOLD,GAME_TEXT);
         LCD.WriteAt("You caught a Bass!",75,65);
         LCD.WriteAt("Largemouth bass are top predators that hide in",5,75);
         LCD.WriteAt("weeds and ambush their prey. You can identify one",5,85);
         LCD.WriteAt("by its upper jaw, which reaches past the back of",5,95);
         LCD.WriteAt("its eye. In Lake Erie, they live in warm, weedy",5,105);
         LCD.WriteAt("bays and marshes near shore.",5,115);
-        closeButton.SetProperties("X",5,50,15,15,RED,RED);
+        closeButton.SetProperties("X",0,50,15,15,GAME_GOLD,GAME_TEXT);
         information.Draw();
         closeButton.Draw();
         LCD.SetFontScale(1);
@@ -1139,10 +1111,10 @@ void speciesInfo(Fish fish){
     }
 
     }else if(strcmp(species,"Walleye")==0){
-        LCD.SetFontColor(BLACK);
+        LCD.SetFontColor(GAME_PANEL);
         LCD.FillRectangle(0,50,320,125);
-        LCD.SetFontColor(WHITE);
-        information.SetProperties("",0,50,320,125,GREEN,WHITE);
+        LCD.SetFontColor(GAME_TEXT);
+        information.SetProperties("",0,50,320,125,GAME_GOLD,GAME_TEXT);
         LCD.WriteAt("You Caught a Walleye!",60,65);
         LCD.WriteAt("Lake Erie has one of the best walleye fisheries in",5,75);
         LCD.WriteAt("the world. Walleye have shiny, reflective eyes",5,85);
@@ -1150,7 +1122,7 @@ void speciesInfo(Fish fish){
         LCD.WriteAt("most at dawn, dusk, and night. Each spring, huge",5,105);
         LCD.WriteAt("numbers swim up rivers like the Maumee and",5,115);
         LCD.WriteAt("Sandusky to spawn.",5,125);
-        closeButton.SetProperties("X",0,50,15,15,RED,RED);
+        closeButton.SetProperties("X",0,50,15,15,GAME_GOLD,GAME_TEXT);
         information.Draw();
         closeButton.Draw();
         LCD.SetFontScale(1);
@@ -1161,17 +1133,17 @@ void speciesInfo(Fish fish){
     }
 
     }else if(strcmp(species,"Muskie")==0){
-        LCD.SetFontColor(BLACK);
+        LCD.SetFontColor(GAME_PANEL);
         LCD.FillRectangle(0,50,320,125);
-        LCD.SetFontColor(WHITE);
-        information.SetProperties("",0,50,320,125,GREEN,WHITE);
+        LCD.SetFontColor(GAME_TEXT);
+        information.SetProperties("",0,50,320,125,GAME_GOLD,GAME_TEXT);
         LCD.WriteAt("You Caught a Muskie!",20,65);
         LCD.WriteAt("Muskellunge are native to Lake Erie but are rare",5,75);
         LCD.WriteAt("there today. They are the largest member of the",5,85);
         LCD.WriteAt("pike family and can grow over four feet long.",5,95);
         LCD.WriteAt("Anglers call them the fish of 10,000 casts because",5,105);
         LCD.WriteAt("they are so hard to catch.",5,115);
-        closeButton.SetProperties("X",0,50,15,15,RED,RED);
+        closeButton.SetProperties("X",0,50,15,15,GAME_GOLD,GAME_TEXT);
         information.Draw();
         closeButton.Draw();
         LCD.SetFontScale(1);
@@ -1290,7 +1262,7 @@ void fishingLoop(Character& player){
 
             // Display failure message for half a second 
             LCD.SetFontScale(0.5);
-            LCD.SetFontColor(WHITE);
+            LCD.SetFontColor(GAME_TEXT);
             LCD.WriteAt("The fish escaped!", 105, 150);
             double msgTime = TimeNow() + 0.5;
 
