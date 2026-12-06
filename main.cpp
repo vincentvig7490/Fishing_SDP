@@ -1056,6 +1056,8 @@ void speciesInfo(Fish fish);
 /**
  * Displays information about each fish species when caught
  * Author: Vince
+ * Information from Ohio Department of Natural Resources
+ * https://ohiodnr.gov/discover-and-learn/animals/fish
  */
 void speciesInfo(Fish fish){
     int x,y,notx,noty;
